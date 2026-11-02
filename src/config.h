@@ -1,5 +1,5 @@
 /*
- * étudiants : prénom-nom1, prénom-nom2
+ * étudiants : Tao Guichard, Clément Jallageas
  */
 
 #ifndef CONFIG_H
