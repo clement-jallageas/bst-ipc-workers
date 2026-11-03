@@ -29,7 +29,18 @@ typedef struct
     // communication avec le premier worker (double tubes)
     // communication en provenance de tous les workers (un seul tube en lecture)
     //TODO
-    int dummy;  //TODO à enlever (présent pour éviter le warning)
+    int masterToClient;     //fd en ecriture : tube nommé pour envoyer des informations au client.
+    int clientToMaster;     //fd en lecture : tube nommé pour recevoir des informations du client.
+    int masterToWorker;     //fd en ecriture : tube anonyme pour envoyer des informations au premier worker.
+    int workerToMaster;     //fd en lecture : tube anonyme pour recevoir des informations premier worker.
+    int allWorkersToMaster; //fd en lecture : tube anonyme en provenance de tous les workers.
+    // données internes
+    int order;              // ordre de l'utilisateur (cf. CM_ORDER_* dans client_master.h)
+    float elt;              // pour CM_ORDER_EXIST, CM_ORDER_INSERT, CM_ORDER_LOCAL
+    int nb;                 // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    float min;              // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    float max;              // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    int nbThreads;          // pour CM_ORDER_LOCAL
 } Data;
 
 
