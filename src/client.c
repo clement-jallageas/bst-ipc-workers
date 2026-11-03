@@ -45,6 +45,8 @@
 typedef struct {
     // communication avec le master
     //TODO
+    int clientToMaster; //fd en ecriture : tube nommé pour envoyer des informations au master
+    int masterToClient; //fd en lecture : tube nommé pour recevoir des informations du master
     // infos pour le travail à faire (récupérées sur la ligne de commande)
     int order;     // ordre de l'utilisateur (cf. CM_ORDER_* dans client_master.h)
     float elt;     // pour CM_ORDER_EXIST, CM_ORDER_INSERT, CM_ORDER_LOCAL
