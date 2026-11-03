@@ -39,5 +39,7 @@
 // . création/libération/initialisation de ressources (sémaphores, tubes, ...)
 // . communications
 //END TODO
+#define CLIENT_TO_MASTER    "pipe_client_to_master"
+#define MASTER_TO_CLIENT    "pipe_master_to_client"
 
 #endif
