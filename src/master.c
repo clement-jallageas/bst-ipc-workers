@@ -310,6 +310,7 @@ void loop(Data *data)
         //     il est important d'ouvrir et fermer les tubes nommés à chaque itération
         //     voyez-vous pourquoi ?
         //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence) (a faire)
+        close_loop(data);
 
         TRACE0("[master] fin ordre\n");
     }
