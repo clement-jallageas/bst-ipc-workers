@@ -12,6 +12,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <fcntl.h>
 
 #include "utils.h"
 #include "myassert.h"
@@ -264,8 +265,11 @@ void loop(Data *data)
     while (! end)
     {
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
+        open_loop(data);
 
-        int order = CM_ORDER_STOP;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
+        receive(data);
+        
+        int order = data->order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client (fait)
         switch(order)
         {
           case CM_ORDER_STOP:
@@ -305,7 +309,8 @@ void loop(Data *data)
         //TODO fermer les tubes nommés
         //     il est important d'ouvrir et fermer les tubes nommés à chaque itération
         //     voyez-vous pourquoi ?
-        //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence)
+        //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence) (a faire)
+        close_loop(data);
 
         TRACE0("[master] fin ordre\n");
     }
@@ -345,7 +350,7 @@ int main(int argc, char * argv[])
 }
 
 /************************************************************************
- * Fonctions auxilières
+ * Fonctions auxilières de main
  ************************************************************************/
 
 /************************************************************************
@@ -368,4 +373,51 @@ void destruction_main(){
     myassert(ret == -1, "Erreur suppression tube nomme");
     ret = unlink(MASTER_TO_CLIENT);
     myassert(ret == -1, "Erreur suppression tube nomme");
+}
+
+/************************************************************************
+ * Fonctions auxilières de loop
+ ************************************************************************/
+
+/************************************************************************
+ * Ouverture des tubes nommés.
+ ************************************************************************/
+void open_loop(Data *data){
+    data->clientToMaster = open(CLIENT_TO_MASTER, O_RDONLY);
+    myassert(data->clientToMaster != -1, "Erreur ouverture tube");
+    data->masterToClient = open(MASTER_TO_CLIENT, O_WRONLY);
+    myassert(data->masterToClient != -1, "Erreur ouverture tube");
+}
+
+/************************************************************************
+ * Réception des données.
+ ************************************************************************/
+void receiveData(Data *data){
+    int ret;
+
+    ret = read(data->clientToMaster, &(data->order), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : order");
+
+    ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : elt");
+
+    ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nb");
+
+    ret = read(data->clientToMaster, &(data->min), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : min");
+
+    ret = read(data->clientToMaster, &(data->max), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : max");
+
+    ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
+}
+
+void close_loop(Data *data){
+    int ret;
+    ret = close(data->clientToMaster);
+    myassert(ret == 0, "Erreur fermeture tube");
+    ret = close(data->masterToClient);
+    myassert(ret == 0, "Erreur fermeture tube");
 }
