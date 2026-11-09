@@ -341,9 +341,9 @@ int main(int argc, char * argv[])
  ************************************************************************/
 void creation_main(){
     int ret;
-    ret = mkfifo(CLIENT_TO_MASTER);
+    ret = mkfifo(CLIENT_TO_MASTER, 0644); // 644 = rw-r--r--
     myassert(ret == 0, "Erreur creation tube nomme");
-    ret = mkfifo(MASTER_TO_CLIENT);
+    ret = mkfifo(MASTER_TO_CLIENT, 0644);
     myassert(ret == 0, "Erreur creation tube nomme");
 }
 
