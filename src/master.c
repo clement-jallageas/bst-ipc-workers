@@ -347,7 +347,7 @@ int main(int argc, char * argv[])
 }
 
 /************************************************************************
- * Fonctions auxilières
+ * Fonctions auxilières de main
  ************************************************************************/
 
 /************************************************************************
@@ -372,6 +372,13 @@ void destruction_main(){
     myassert(ret == -1, "Erreur suppression tube nomme");
 }
 
+/************************************************************************
+ * Fonctions auxilières de loop
+ ************************************************************************/
+
+/************************************************************************
+ * Ouverture des tubes nommés.
+ ************************************************************************/
 void open_loop(Data *data){
     data->clientToMaster = open(CLIENT_TO_MASTER, O_RDONLY);
     myassert(data->clientToMaster != -1, "Erreur ouverture tube");
