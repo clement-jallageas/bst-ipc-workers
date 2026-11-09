@@ -266,8 +266,10 @@ void loop(Data *data)
     {
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
         open_loop(data);
+
+        receive(data);
         
-        int order = CM_ORDER_STOP;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
+        int order = data->order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client (fait)
         switch(order)
         {
           case CM_ORDER_STOP:
@@ -384,4 +386,29 @@ void open_loop(Data *data){
     myassert(data->clientToMaster != -1, "Erreur ouverture tube");
     data->masterToClient = open(MASTER_TO_CLIENT, O_WRONLY);
     myassert(data->masterToClient != -1, "Erreur ouverture tube");
+}
+
+/************************************************************************
+ * Réception des données.
+ ************************************************************************/
+void receiveData(Data *data){
+    int ret;
+
+    ret = read(data->clientToMaster, &(data->order), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : order");
+
+    ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : elt");
+
+    ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nb");
+
+    ret = read(data->clientToMaster, &(data->min), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : min");
+
+    ret = read(data->clientToMaster, &(data->max), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : max");
+
+    ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
 }
