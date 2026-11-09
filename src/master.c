@@ -64,6 +64,18 @@ void init(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO initialisation data
+    data->masterToClient     = -1;
+    data->clientToMaster     = -1;
+    data->masterToWorker     = -1;
+    data->workerToMaster     = -1;
+    data->allWorkersToMaster = -1;
+
+    data->order     = 0; 
+    data->elt       = 0.0f;
+    data->nb        = 0;
+    data->min       = 0.0f;
+    data->max       = 0.0f;
+    data->nbThreads = 0;
 }
 
 
