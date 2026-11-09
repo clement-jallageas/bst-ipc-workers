@@ -332,6 +332,13 @@ int main(int argc, char * argv[])
     return EXIT_SUCCESS;
 }
 
+/************************************************************************
+ * Fonctions auxilières
+ ************************************************************************/
+
+/************************************************************************
+ * Création (des semaphores et) tubes nommés.
+ ************************************************************************/
 void creation_main(){
     int ret;
     ret = mkfifo(CLIENT_TO_MASTER);
@@ -340,6 +347,9 @@ void creation_main(){
     myassert(ret == 0, "Erreur creation tube nomme");
 }
 
+/************************************************************************
+ * Destruction (des semaphores et) tubes nommés.
+ ************************************************************************/
 void destruction_main(){
     int ret;
     ret = unlink(CLIENT_TO_MASTER);
