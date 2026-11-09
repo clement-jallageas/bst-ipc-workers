@@ -315,16 +315,35 @@ int main(int argc, char * argv[])
     TRACE0("[master] début\n");
 
     Data data;
+    init(&data);
 
     //TODO
-    // - création des sémaphores
+    // - création des sémaphores (a faire)
     // - création des tubes nommés
     //END TODO
+    creation_main();
 
     loop(&data);
 
-    //TODO destruction des tubes nommés, des sémaphores, ...
+    //TODO destruction des tubes nommés, des sémaphores, ... (sema a faire)
+    destruction_main();
 
     TRACE0("[master] terminaison\n");
     return EXIT_SUCCESS;
+}
+
+void creation_main(){
+    int ret;
+    ret = mkfifo(CLIENT_TO_MASTER);
+    myassert(ret == 0, "Erreur creation tube nomme");
+    ret = mkfifo(MASTER_TO_CLIENT);
+    myassert(ret == 0, "Erreur creation tube nomme");
+}
+
+void destruction_main(){
+    int ret;
+    ret = unlink(CLIENT_TO_MASTER);
+    myassert(ret == -1, "Erreur suppression tube nomme");
+    ret = unlink(MASTER_TO_CLIENT);
+    myassert(ret == -1, "Erreur suppression tube nomme");
 }
