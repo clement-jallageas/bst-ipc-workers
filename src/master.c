@@ -309,7 +309,7 @@ void loop(Data *data)
         //TODO fermer les tubes nommés
         //     il est important d'ouvrir et fermer les tubes nommés à chaque itération
         //     voyez-vous pourquoi ?
-        //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence)
+        //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence) (a faire)
 
         TRACE0("[master] fin ordre\n");
     }
@@ -411,4 +411,12 @@ void receiveData(Data *data){
 
     ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
     myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
+}
+
+void close_loop(Data *data){
+    int ret;
+    ret = close(data->clientToMaster);
+    myassert(ret == 0, "Erreur fermeture tube");
+    ret = close(data->masterToClient);
+    myassert(ret == 0, "Erreur fermeture tube");
 }
