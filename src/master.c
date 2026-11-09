@@ -28,7 +28,7 @@ typedef struct
     // données internes
     // communication avec le premier worker (double tubes)
     // communication en provenance de tous les workers (un seul tube en lecture)
-    //TODO
+    //TODO (fait)
     int masterToClient;     //fd en ecriture : tube nommé pour envoyer des informations au client.
     int clientToMaster;     //fd en lecture : tube nommé pour recevoir des informations du client.
     int masterToWorker;     //fd en ecriture : tube anonyme pour envoyer des informations au premier worker.
