@@ -247,11 +247,24 @@ void sendData(const Data *data)
 {
     myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
 
-    //TODO
+    //TODO (fait)
     // - envoi de l'ordre au master (cf. CM_ORDER_* dans client_master.h)
     // - envoi des paramètres supplémentaires au master (pour CM_ORDER_EXIST,
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
     //END TODO
+    int ret;
+    ret = write(data->clientToMaster, &(data->order), sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture : order");
+    ret = write(data->clientToMaster, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "erreur ecriture : elt");
+    ret = write(data->clientToMaster, &(data->nb), sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture : nb");
+    ret = write(data->clientToMaster, &(data->min), sizeof(float));
+    myassert(ret == sizeof(float), "erreur ecriture : min");
+    ret = write(data->clientToMaster, &(data->max), sizeof(float));
+    myassert(ret == sizeof(float), "erreur ecriture : max");
+    ret = write(data->clientToMaster, &(data->nbThreads), sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture : nbThreads");
 }
 
 // attente de la réponse du master
