@@ -14,6 +14,7 @@
 #include <pthread.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 #include "utils.h"
 #include "myassert.h"
