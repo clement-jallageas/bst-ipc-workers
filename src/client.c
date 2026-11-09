@@ -44,7 +44,7 @@
  ************************************************************************/
 typedef struct {
     // communication avec le master
-    //TODO
+    //TODO (fait)
     int clientToMaster; //fd en ecriture : tube nommé pour envoyer des informations au master
     int masterToClient; //fd en lecture : tube nommé pour recevoir des informations du master
     // infos pour le travail à faire (récupérées sur la ligne de commande)
@@ -287,6 +287,7 @@ int main(int argc, char * argv[])
         //       . les ouvertures sont bloquantes, il faut s'assurer que
         //         le master ouvre les tubes dans le même ordre
         //END TODO
+        ouvertureTubeClient(&data);
 
         sendData(&data);
         receiveAnswer(&data);
@@ -301,7 +302,34 @@ int main(int argc, char * argv[])
         //
         // N'hésitez pas à faire des fonctions annexes ; si la fonction main
         // ne dépassait pas une trentaine de lignes, ce serait bien.
+        fermetureTubeClient();
+        
     }
     
     return EXIT_SUCCESS;
+}
+
+/************************************************************************
+ * Fonctions annexes
+ ************************************************************************/
+
+/************************************************************************
+ * Fonction ouvrir tube
+ ************************************************************************/
+void ouvertureTubeClient(Data *data){
+    data->clientToMaster = open(CLIENT_TO_MASTER, O_WRONLY);
+    myassert(data->clientToMaster != -1, "erreur ouverture");
+    data->masterToClient = open(MASTER_TO_CLIENT, O_RDONLY);
+    myassert(data->masterToClient != -1, "erreur ouverture");
+}
+
+/************************************************************************
+ * Fonction fermer tube
+ ************************************************************************/
+void fermetureTubeClient(){
+    int ret;
+    ret = close(CLIENT_TO_MASTER);
+    myassert(ret == 0, "erreur fermeture");
+    ret = close(MASTER_TO_CLIENT);
+    myassert(ret == 0, "erreur fermeture");
 }
