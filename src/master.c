@@ -12,6 +12,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <fcntl.h>
 
 #include "utils.h"
 #include "myassert.h"
@@ -264,7 +265,8 @@ void loop(Data *data)
     while (! end)
     {
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
-
+        open_loop(data);
+        
         int order = CM_ORDER_STOP;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
         switch(order)
         {
@@ -368,4 +370,11 @@ void destruction_main(){
     myassert(ret == -1, "Erreur suppression tube nomme");
     ret = unlink(MASTER_TO_CLIENT);
     myassert(ret == -1, "Erreur suppression tube nomme");
+}
+
+void open_loop(Data *data){
+    data->clientToMaster = open(CLIENT_TO_MASTER, O_RDONLY);
+    myassert(data->clientToMaster != -1, "Erreur ouverture tube");
+    data->masterToClient = open(MASTER_TO_CLIENT, O_WRONLY);
+    myassert(data->masterToClient != -1, "Erreur ouverture tube");
 }
