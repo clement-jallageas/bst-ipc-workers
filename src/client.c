@@ -295,7 +295,7 @@ void sendData(const Data *data)
 // attente de la réponse du master
 void receiveAnswer(const Data *data)
 {
-    myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
+    //myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
 
     //TODO
     // - récupération de l'accusé de réception du master (cf. CM_ANSWER_* dans client_master.h)
@@ -303,6 +303,62 @@ void receiveAnswer(const Data *data)
     //      . récupération de données supplémentaires du master si nécessaire
     // - affichage du résultat
     //END TODO
+    int ret;
+    int ack;
+    int res;
+
+    ret = read(data->masterToClient, &ack, sizeof(int));
+    myassert(ret == sizeof(int), "erreur lecture : ack");
+
+    switch (ack){
+        case CM_ANSWER_STOP_OK:
+            printf("master stoppé\n");
+            break;
+        case CM_ANSWER_HOW_MANY_OK:
+            ret = read(data->masterToClient, &res, sizeof(int));
+            myassert(ret == sizeof(int), "erreur lecture : res");
+            printf("Il y a %d elements.\n", res);
+            break;
+        case CM_ANSWER_MINIMUM_OK:
+            ret = read(data->masterToClient, &res, sizeof(int));
+            myassert(ret == sizeof(int), "erreur lecture : res");
+            printf("Le minimum est %d.\n", res);
+            break;
+        case CM_ANSWER_MAXIMUM_OK:
+            ret = read(data->masterToClient, &res, sizeof(int));
+            myassert(ret == sizeof(int), "erreur lecture : res");
+            printf("Le maximum est %d.\n", res);
+            break;
+        case CM_ANSWER_MINIMUM_EMPTY:
+            printf("L'ensemble est vide");
+            break;
+        case CM_ANSWER_MAXIMUM_EMPTY:
+            printf("L'ensemble est vide");
+            break;
+        case CM_ANSWER_EXIST_YES:
+            printf("L'element existe\n");
+            break;
+        case CM_ANSWER_EXIST_NO:
+            printf("L'element n'existe pas\n");
+            break;
+        case CM_ANSWER_SUM_OK:
+            ret = read(data->masterToClient, &res, sizeof(int));
+            myassert(ret == sizeof(int), "erreur lecture : res");
+            printf("La somme des elements est %d.\n", res);
+            break;
+        case CM_ANSWER_INSERT_OK:
+            printf("L'element a bien été inséré.\n");
+            break;
+        case CM_ANSWER_INSERT_MANY_OK:
+            printf("Les elements ont bien été inseres.\n");
+            break;
+        case CM_ANSWER_PRINT_OK:
+            printf("Affichage efectue.\n");
+            break;
+        default:
+            myassert(false, "erreur switch case");
+            break;
+    }
 }
 
 
