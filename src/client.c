@@ -245,7 +245,7 @@ void lauchThreads(const Data *data)
 // envoi des données au master
 void sendData(const Data *data)
 {
-    myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
+    //myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
 
     //TODO (fait)
     // - envoi de l'ordre au master (cf. CM_ORDER_* dans client_master.h)
@@ -253,18 +253,43 @@ void sendData(const Data *data)
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
     //END TODO
     int ret;
+
     ret = write(data->clientToMaster, &(data->order), sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture : order");
-    ret = write(data->clientToMaster, &(data->elt), sizeof(float));
-    myassert(ret == sizeof(float), "erreur ecriture : elt");
-    ret = write(data->clientToMaster, &(data->nb), sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture : nb");
-    ret = write(data->clientToMaster, &(data->min), sizeof(float));
-    myassert(ret == sizeof(float), "erreur ecriture : min");
-    ret = write(data->clientToMaster, &(data->max), sizeof(float));
-    myassert(ret == sizeof(float), "erreur ecriture : max");
-    ret = write(data->clientToMaster, &(data->nbThreads), sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture : nbThreads");
+
+    switch (data->order){
+        case CM_ORDER_EXIST:
+            ret = write(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : elt");
+            break;
+        case CM_ORDER_INSERT:
+            ret = write(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : elt");
+            break;
+        case CM_ORDER_INSERT_MANY:
+            ret = write(data->clientToMaster, &(data->nb), sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture : nb");
+            ret = write(data->clientToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : min");
+            ret = write(data->clientToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : max");
+            break;
+        case CM_ORDER_LOCAL:
+            ret = write(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : elt");
+            ret = write(data->clientToMaster, &(data->nb), sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture : nb");
+            ret = write(data->clientToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : min");
+            ret = write(data->clientToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture : max");
+            ret = write(data->clientToMaster, &(data->nbThreads), sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture : nbThreads");
+            break;
+        default:
+            myassert(false, "erreur switch case");
+            break;
+    }
 }
 
 // attente de la réponse du master
