@@ -35,6 +35,13 @@ typedef struct
     int masterToWorker;     //fd en ecriture : tube anonyme pour envoyer des informations au premier worker.
     int workerToMaster;     //fd en lecture : tube anonyme pour recevoir des informations premier worker.
     int allWorkersToMaster; //fd en lecture : tube anonyme en provenance de tous les workers.
+    // données internes
+    int order;              // ordre de l'utilisateur (cf. CM_ORDER_* dans client_master.h)
+    float elt;              // pour CM_ORDER_EXIST, CM_ORDER_INSERT, CM_ORDER_LOCAL
+    int nb;                 // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    float min;              // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    float max;              // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    int nbThreads;          // pour CM_ORDER_LOCAL
 } Data;
 
 
@@ -63,6 +70,12 @@ void init(Data *data)
     data->masterToWorker     = -1;
     data->workerToMaster     = -1;
     data->allWorkersToMaster = -1;
+
+    data->order     = -1; 
+    data->elt       = 0.0f;
+    data->nb        = 0;
+    data->min       = 0.0f;
+    data->max       = 0.0f;
 }
 
 
@@ -379,7 +392,25 @@ void open_loop(Data *data){
  * Réception des données.
  ************************************************************************/
 void receiveData(Data *data){
-    
+    int ret;
+
+    ret = read(data->clientToMaster, &(data->order), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : order");
+
+    ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : elt");
+
+    ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nb");
+
+    ret = read(data->clientToMaster, &(data->min), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : min");
+
+    ret = read(data->clientToMaster, &(data->max), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : max");
+
+    ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
 }
 
 void close_loop(Data *data){
