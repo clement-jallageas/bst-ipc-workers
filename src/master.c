@@ -76,6 +76,7 @@ void init(Data *data)
     data->nb        = 0;
     data->min       = 0.0f;
     data->max       = 0.0f;
+    data->nbThreads = 0;
 }
 
 
@@ -397,20 +398,39 @@ void receiveData(Data *data){
     ret = read(data->clientToMaster, &(data->order), sizeof(int));
     myassert(ret == sizeof(int), "Erreur lecture : order");
 
-    ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-    myassert(ret == sizeof(float), "Erreur lecture : elt");
-
-    ret = read(data->clientToMaster, &(data->nb), sizeof(int));
-    myassert(ret == sizeof(int), "Erreur lecture : nb");
-
-    ret = read(data->clientToMaster, &(data->min), sizeof(float));
-    myassert(ret == sizeof(float), "Erreur lecture : min");
-
-    ret = read(data->clientToMaster, &(data->max), sizeof(float));
-    myassert(ret == sizeof(float), "Erreur lecture : max");
-
-    ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
-    myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
+    switch (data->order){
+        case CM_ORDER_EXIST:
+            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : elt");
+            break;
+        case CM_ORDER_INSERT:
+            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : elt");
+            break;
+        case CM_ORDER_INSERT_MANY:
+            ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+            myassert(ret == sizeof(int), "Erreur lecture : nb");
+            ret = read(data->clientToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : min");
+            ret = read(data->clientToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : max");
+            break;
+        case CM_ORDER_LOCAL:
+            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : elt");
+            ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+            myassert(ret == sizeof(int), "Erreur lecture : nb");
+            ret = read(data->clientToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : min");
+            ret = read(data->clientToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : max");
+            ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
+            myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
+            break;
+        default:
+            myassert(false, "Erreur switch case");
+            break;
+    }
 }
 
 void close_loop(Data *data){
