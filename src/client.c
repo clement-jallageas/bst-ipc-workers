@@ -361,6 +361,31 @@ void receiveAnswer(const Data *data)
     }
 }
 
+/************************************************************************
+ * Fonctions annexes
+ ************************************************************************/
+
+/************************************************************************
+ * Fonction ouvrir tube
+ ************************************************************************/
+void ouvertureTubeClient(Data *data){
+    data->clientToMaster = open(CLIENT_TO_MASTER, O_WRONLY);
+    myassert(data->clientToMaster != -1, "erreur ouverture");
+    data->masterToClient = open(MASTER_TO_CLIENT, O_RDONLY);
+    myassert(data->masterToClient != -1, "erreur ouverture");
+}
+
+/************************************************************************
+ * Fonction fermer tube
+ ************************************************************************/
+void fermetureTubeClient(){
+    int ret;
+    ret = close(CLIENT_TO_MASTER);
+    myassert(ret == 0, "erreur fermeture");
+    ret = close(MASTER_TO_CLIENT);
+    myassert(ret == 0, "erreur fermeture");
+}
+
 
 /************************************************************************
  * Fonction principale
@@ -402,29 +427,4 @@ int main(int argc, char * argv[])
     }
     
     return EXIT_SUCCESS;
-}
-
-/************************************************************************
- * Fonctions annexes
- ************************************************************************/
-
-/************************************************************************
- * Fonction ouvrir tube
- ************************************************************************/
-void ouvertureTubeClient(Data *data){
-    data->clientToMaster = open(CLIENT_TO_MASTER, O_WRONLY);
-    myassert(data->clientToMaster != -1, "erreur ouverture");
-    data->masterToClient = open(MASTER_TO_CLIENT, O_RDONLY);
-    myassert(data->masterToClient != -1, "erreur ouverture");
-}
-
-/************************************************************************
- * Fonction fermer tube
- ************************************************************************/
-void fermetureTubeClient(){
-    int ret;
-    ret = close(CLIENT_TO_MASTER);
-    myassert(ret == 0, "erreur fermeture");
-    ret = close(MASTER_TO_CLIENT);
-    myassert(ret == 0, "erreur fermeture");
 }

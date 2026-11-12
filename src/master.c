@@ -96,7 +96,7 @@ void orderStop(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_STOP_OK, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse stop");
+    myassert(ret == sizeof(int), "erreur ecriture reponse stop");
 }
 
 
@@ -117,13 +117,13 @@ void orderHowMany(Data *data)
     // - envoyer les résultats au client
     //END TODO
     int ret;
-    ret = write(data->masterToClient, CM_ANSWER_HOW_MANY_OK, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse how many");
+    ret = write(data->masterToClient, (int)CM_ANSWER_HOW_MANY_OK, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse how many");
     //3 et 5 : exemples pour tester la communication entre client et master, sans les workers.
     ret = write(data->masterToClient, 5, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture quantite 1");
+    myassert(ret == sizeof(int), "erreur ecriture quantite 1");
     ret = write(data->masterToClient, 3, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture quantite 2");
+    myassert(ret == sizeof(int), "erreur ecriture quantite 2");
 }
 
 
@@ -147,7 +147,7 @@ void orderMinimum(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_MINIMUM_EMPTY, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse minimum empty");
+    myassert(ret == sizeof(int), "erreur ecriture reponse minimum empty");
 }
 
 
@@ -164,7 +164,7 @@ void orderMaximum(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_MAXIMUM_EMPTY, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse maximum empty");
+    myassert(ret == sizeof(int), "erreur ecriture reponse maximum empty");
 }
 
 
@@ -193,7 +193,7 @@ void orderExist(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_EXIST_NO, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse exist no");
+    myassert(ret == sizeof(int), "erreur ecriture reponse exist no");
 }
 
 /************************************************************************
@@ -214,9 +214,9 @@ void orderSum(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_SUM_OK, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse sum ok");
+    myassert(ret == sizeof(int), "erreur ecriture reponse sum ok");
     ret = write(data->masterToClient, 0, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture somme = 0");
+    myassert(ret == sizeof(int), "erreur ecriture somme = 0");
 }
 
 /************************************************************************
@@ -242,7 +242,7 @@ void orderInsert(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_INSERT_OK, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
 }
 
 
@@ -262,7 +262,7 @@ void orderInsertMany(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_INSERT_MANY_OK, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse insert many ok");
+    myassert(ret == sizeof(int), "erreur ecriture reponse insert many ok");
 }
 
 
@@ -283,7 +283,7 @@ void orderPrint(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_PRINT_OK, sizeof(int));
-    assert(ret == sizeof(int), "erreur ecriture reponse print ok");
+    myassert(ret == sizeof(int), "erreur ecriture reponse print ok");
 }
 
 
@@ -301,7 +301,7 @@ void loop(Data *data)
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
         open_loop(data);
 
-        receive(data);
+        receiveData(data);
         
         int order = data->order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client (fait)
         switch(order)
