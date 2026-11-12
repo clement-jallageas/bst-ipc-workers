@@ -96,6 +96,7 @@ void orderStop(Data *data)
     //END TODO
     int ret;
     ret = write(data->masterToClient, CM_ANSWER_STOP_OK, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse stop");
 }
 
 
@@ -115,6 +116,14 @@ void orderHowMany(Data *data)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     // - envoyer les résultats au client
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_HOW_MANY_OK, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse how many");
+    //3 et 5 : exemples pour tester la communication entre client et master, sans les workers.
+    ret = write(data->masterToClient, 5, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture quantite 1");
+    ret = write(data->masterToClient, 3, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture quantite 2");
 }
 
 
