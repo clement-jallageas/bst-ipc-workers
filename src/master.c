@@ -94,6 +94,8 @@ void orderStop(Data *data)
     // - attendre sa fin
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_STOP_OK, sizeof(int));
 }
 
 
