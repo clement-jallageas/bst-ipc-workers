@@ -281,6 +281,9 @@ void orderPrint(Data *data)
     //   note : ce sont les workers qui font les affichages
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_PRINT_OK, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse print ok");
 }
 
 
