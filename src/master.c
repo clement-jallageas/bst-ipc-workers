@@ -191,6 +191,9 @@ void orderExist(Data *data)
     //             . envoyer l'accusé de réception au client (cf. client_master.h)
     //             . envoyer le résultat au client
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_EXIST_NO, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse exist no");
 }
 
 /************************************************************************
@@ -209,6 +212,11 @@ void orderSum(Data *data)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     // - envoyer le résultat au client
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_SUM_OK, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse sum ok");
+    ret = write(data->masterToClient, 0, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture somme = 0");
 }
 
 /************************************************************************
