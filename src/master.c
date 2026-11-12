@@ -404,9 +404,9 @@ void creation_main(){
 void destruction_main(){
     int ret;
     ret = unlink(CLIENT_TO_MASTER);
-    myassert(ret == -1, "Erreur suppression tube nomme");
+    myassert(ret == 0, "Erreur suppression tube nomme");
     ret = unlink(MASTER_TO_CLIENT);
-    myassert(ret == -1, "Erreur suppression tube nomme");
+    myassert(ret == 0, "Erreur suppression tube nomme");
 }
 
 /************************************************************************
