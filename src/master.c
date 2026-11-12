@@ -13,6 +13,8 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <fcntl.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 
 #include "utils.h"
 #include "myassert.h"
@@ -308,6 +310,74 @@ void orderPrint(Data *data)
 
 
 /************************************************************************
+ * Fonctions auxilières de loop
+ ************************************************************************/
+
+/************************************************************************
+ * Ouverture des tubes nommés.
+ ************************************************************************/
+void open_loop(Data *data){
+    data->clientToMaster = open(CLIENT_TO_MASTER, O_RDONLY);
+    myassert(data->clientToMaster != -1, "Erreur ouverture tube");
+    data->masterToClient = open(MASTER_TO_CLIENT, O_WRONLY);
+    myassert(data->masterToClient != -1, "Erreur ouverture tube");
+}
+
+/************************************************************************
+ * Réception des données.
+ ************************************************************************/
+void receiveData(Data *data){
+    int ret;
+
+    ret = read(data->clientToMaster, &(data->order), sizeof(int));
+    printf("ret : %d\n", ret);
+    myassert(ret == sizeof(int), "Erreur lecture : order");
+
+    switch (data->order){
+        case CM_ORDER_EXIST:
+            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : elt");
+            break;
+        case CM_ORDER_INSERT:
+            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : elt");
+            break;
+        case CM_ORDER_INSERT_MANY:
+            ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+            myassert(ret == sizeof(int), "Erreur lecture : nb");
+            ret = read(data->clientToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : min");
+            ret = read(data->clientToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : max");
+            break;
+        case CM_ORDER_LOCAL:
+            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : elt");
+            ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+            myassert(ret == sizeof(int), "Erreur lecture : nb");
+            ret = read(data->clientToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : min");
+            ret = read(data->clientToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "Erreur lecture : max");
+            ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
+            myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
+            break;
+        default:
+            myassert(false, "Erreur switch case");
+            break;
+    }
+}
+
+void close_loop(Data *data){
+    int ret;
+    ret = close(data->clientToMaster);
+    myassert(ret == 0, "Erreur fermeture tube");
+    ret = close(data->masterToClient);
+    myassert(ret == 0, "Erreur fermeture tube");
+}
+
+
+/************************************************************************
  * boucle principale de communication avec le client
  ************************************************************************/
 void loop(Data *data)
@@ -370,6 +440,32 @@ void loop(Data *data)
     }
 }
 
+/************************************************************************
+ * Fonctions auxilières de main
+ ************************************************************************/
+
+/************************************************************************
+ * Création (des semaphores et) tubes nommés.
+ ************************************************************************/
+void creation_main(){
+    int ret;
+    ret = mkfifo(CLIENT_TO_MASTER, 0644); // 644 = rw-r--r--
+    myassert(ret == 0, "Erreur creation tube nomme");
+    ret = mkfifo(MASTER_TO_CLIENT, 0644);
+    myassert(ret == 0, "Erreur creation tube nomme");
+}
+
+/************************************************************************
+ * Destruction (des semaphores et) tubes nommés.
+ ************************************************************************/
+void destruction_main(){
+    int ret;
+    ret = unlink(CLIENT_TO_MASTER);
+    myassert(ret == 0, "Erreur suppression tube nomme");
+    ret = unlink(MASTER_TO_CLIENT);
+    myassert(ret == 0, "Erreur suppression tube nomme");
+}
+
 
 /************************************************************************
  * Fonction principale
@@ -401,96 +497,4 @@ int main(int argc, char * argv[])
 
     TRACE0("[master] terminaison\n");
     return EXIT_SUCCESS;
-}
-
-/************************************************************************
- * Fonctions auxilières de main
- ************************************************************************/
-
-/************************************************************************
- * Création (des semaphores et) tubes nommés.
- ************************************************************************/
-void creation_main(){
-    int ret;
-    ret = mkfifo(CLIENT_TO_MASTER, 0644); // 644 = rw-r--r--
-    myassert(ret == 0, "Erreur creation tube nomme");
-    ret = mkfifo(MASTER_TO_CLIENT, 0644);
-    myassert(ret == 0, "Erreur creation tube nomme");
-}
-
-/************************************************************************
- * Destruction (des semaphores et) tubes nommés.
- ************************************************************************/
-void destruction_main(){
-    int ret;
-    ret = unlink(CLIENT_TO_MASTER);
-    myassert(ret == 0, "Erreur suppression tube nomme");
-    ret = unlink(MASTER_TO_CLIENT);
-    myassert(ret == 0, "Erreur suppression tube nomme");
-}
-
-/************************************************************************
- * Fonctions auxilières de loop
- ************************************************************************/
-
-/************************************************************************
- * Ouverture des tubes nommés.
- ************************************************************************/
-void open_loop(Data *data){
-    data->clientToMaster = open(CLIENT_TO_MASTER, O_RDONLY);
-    myassert(data->clientToMaster != -1, "Erreur ouverture tube");
-    data->masterToClient = open(MASTER_TO_CLIENT, O_WRONLY);
-    myassert(data->masterToClient != -1, "Erreur ouverture tube");
-}
-
-/************************************************************************
- * Réception des données.
- ************************************************************************/
-void receiveData(Data *data){
-    int ret;
-
-    ret = read(data->clientToMaster, &(data->order), sizeof(int));
-    myassert(ret == sizeof(int), "Erreur lecture : order");
-
-    switch (data->order){
-        case CM_ORDER_EXIST:
-            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : elt");
-            break;
-        case CM_ORDER_INSERT:
-            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : elt");
-            break;
-        case CM_ORDER_INSERT_MANY:
-            ret = read(data->clientToMaster, &(data->nb), sizeof(int));
-            myassert(ret == sizeof(int), "Erreur lecture : nb");
-            ret = read(data->clientToMaster, &(data->min), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : min");
-            ret = read(data->clientToMaster, &(data->max), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : max");
-            break;
-        case CM_ORDER_LOCAL:
-            ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : elt");
-            ret = read(data->clientToMaster, &(data->nb), sizeof(int));
-            myassert(ret == sizeof(int), "Erreur lecture : nb");
-            ret = read(data->clientToMaster, &(data->min), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : min");
-            ret = read(data->clientToMaster, &(data->max), sizeof(float));
-            myassert(ret == sizeof(float), "Erreur lecture : max");
-            ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
-            myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
-            break;
-        default:
-            myassert(false, "Erreur switch case");
-            break;
-    }
-}
-
-void close_loop(Data *data){
-    int ret;
-    ret = close(data->clientToMaster);
-    myassert(ret == 0, "Erreur fermeture tube");
-    ret = close(data->masterToClient);
-    myassert(ret == 0, "Erreur fermeture tube");
 }
