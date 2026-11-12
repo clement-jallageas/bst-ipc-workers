@@ -378,11 +378,11 @@ void ouvertureTubeClient(Data *data){
 /************************************************************************
  * Fonction fermer tube
  ************************************************************************/
-void fermetureTubeClient(){
+void fermetureTubeClient(Data data){
     int ret;
-    ret = close(CLIENT_TO_MASTER);
+    ret = close(data.clientToMaster);
     myassert(ret == 0, "erreur fermeture");
-    ret = close(MASTER_TO_CLIENT);
+    ret = close(data.masterToClient);
     myassert(ret == 0, "erreur fermeture");
 }
 
@@ -422,7 +422,7 @@ int main(int argc, char * argv[])
         //
         // N'hésitez pas à faire des fonctions annexes ; si la fonction main
         // ne dépassait pas une trentaine de lignes, ce serait bien.
-        fermetureTubeClient();
+        fermetureTubeClient(data);
         
     }
     
