@@ -240,6 +240,9 @@ void orderInsert(Data *data)
     // - recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_INSERT_OK, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse insert ok");
 }
 
 
@@ -257,6 +260,9 @@ void orderInsertMany(Data *data)
     //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
+    int ret;
+    ret = write(data->masterToClient, CM_ANSWER_INSERT_MANY_OK, sizeof(int));
+    assert(ret == sizeof(int), "erreur ecriture reponse insert many ok");
 }
 
 
