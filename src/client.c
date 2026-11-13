@@ -310,7 +310,6 @@ void receiveAnswer(const Data *data)
     int res;
 
     ret = read(data->masterToClient, &ack, sizeof(int));
-    printf("receiveAnswer ack ret = %d\n", ret);
     myassert(ret == sizeof(int), "erreur lecture : ack");
 
     switch (ack){

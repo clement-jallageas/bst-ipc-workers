@@ -156,7 +156,6 @@ void orderMinimum(Data *data)
     int answer;
     answer = CM_ANSWER_MINIMUM_EMPTY;
     ret = write(data->masterToClient, &answer, sizeof(int));
-    printf("ret data sended : %d\n", ret);
     myassert(ret == sizeof(int), "erreur ecriture reponse minimum empty");
 }
 
@@ -331,7 +330,6 @@ void receiveData(Data *data){
     int ret;
 
     ret = read(data->clientToMaster, &(data->order), sizeof(int));
-    printf("ret : %d\n", ret);
     myassert(ret == sizeof(int), "Erreur lecture : order");
 
     if(data->order == CM_ORDER_EXIST || data->order == CM_ORDER_INSERT || data->order == CM_ORDER_INSERT_MANY || data->order == CM_ORDER_LOCAL){
