@@ -257,7 +257,8 @@ void sendData(const Data *data)
     ret = write(data->clientToMaster, &(data->order), sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture : order");
 
-    switch (data->order){
+    if(data->order == CM_ORDER_EXIST || data->order == CM_ORDER_INSERT || data->order == CM_ORDER_INSERT_MANY || data->order == CM_ORDER_LOCAL){
+        switch (data->order){
         case CM_ORDER_EXIST:
             ret = write(data->clientToMaster, &(data->elt), sizeof(float));
             myassert(ret == sizeof(float), "erreur ecriture : elt");
@@ -289,6 +290,7 @@ void sendData(const Data *data)
         default:
             myassert(false, "erreur switch case");
             break;
+        }
     }
 }
 
