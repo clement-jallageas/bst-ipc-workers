@@ -492,12 +492,12 @@ int main(int argc, char * argv[])
     // - création des sémaphores (a faire)
     // - création des tubes nommés
     //END TODO
-    creation_main();
+    creation_main(&data);
 
     loop(&data);
 
     //TODO destruction des tubes nommés, des sémaphores, ... (sema a faire)
-    destruction_main();
+    destruction_main(data);
 
     TRACE0("[master] terminaison\n");
     return EXIT_SUCCESS;
