@@ -275,18 +275,6 @@ void sendData(const Data *data)
             ret = write(data->clientToMaster, &(data->max), sizeof(float));
             myassert(ret == sizeof(float), "erreur ecriture : max");
             break;
-        case CM_ORDER_LOCAL:
-            ret = write(data->clientToMaster, &(data->elt), sizeof(float));
-            myassert(ret == sizeof(float), "erreur ecriture : elt");
-            ret = write(data->clientToMaster, &(data->nb), sizeof(int));
-            myassert(ret == sizeof(int), "erreur ecriture : nb");
-            ret = write(data->clientToMaster, &(data->min), sizeof(float));
-            myassert(ret == sizeof(float), "erreur ecriture : min");
-            ret = write(data->clientToMaster, &(data->max), sizeof(float));
-            myassert(ret == sizeof(float), "erreur ecriture : max");
-            ret = write(data->clientToMaster, &(data->nbThreads), sizeof(int));
-            myassert(ret == sizeof(int), "erreur ecriture : nbThreads");
-            break;
         default:
             myassert(false, "erreur switch case");
             break;

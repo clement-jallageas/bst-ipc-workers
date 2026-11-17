@@ -204,6 +204,8 @@ void orderExist(Data *data)
     //END TODO
     int ret;
     int answer;
+    ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : elt");
     answer = CM_ANSWER_EXIST_NO;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse exist no");
@@ -230,6 +232,7 @@ void orderSum(Data *data)
     answer = CM_ANSWER_SUM_OK;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse sum ok");
+
     answer = 0;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture somme = 0");
@@ -258,6 +261,9 @@ void orderInsert(Data *data)
     //END TODO
     int ret;
     int answer;
+    ret = read(data->clientToMaster, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : elt");
+
     answer = CM_ANSWER_INSERT_OK;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
@@ -280,6 +286,13 @@ void orderInsertMany(Data *data)
     //END TODO
     int ret;
     int answer;
+    ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : nb");
+    ret = read(data->clientToMaster, &(data->min), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : min");
+    ret = read(data->clientToMaster, &(data->max), sizeof(float));
+    myassert(ret == sizeof(float), "Erreur lecture : max");
+
     answer = CM_ANSWER_INSERT_MANY_OK;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse insert many ok");
@@ -331,42 +344,6 @@ void receiveData(Data *data){
 
     ret = read(data->clientToMaster, &(data->order), sizeof(int));
     myassert(ret == sizeof(int), "Erreur lecture : order");
-
-    if(data->order == CM_ORDER_EXIST || data->order == CM_ORDER_INSERT || data->order == CM_ORDER_INSERT_MANY || data->order == CM_ORDER_LOCAL){
-        switch (data->order){
-            case CM_ORDER_EXIST:
-                ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : elt");
-                break;
-            case CM_ORDER_INSERT:
-                ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : elt");
-                break;
-            case CM_ORDER_INSERT_MANY:
-                ret = read(data->clientToMaster, &(data->nb), sizeof(int));
-                myassert(ret == sizeof(int), "Erreur lecture : nb");
-                ret = read(data->clientToMaster, &(data->min), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : min");
-                ret = read(data->clientToMaster, &(data->max), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : max");
-                break;
-            case CM_ORDER_LOCAL:
-                ret = read(data->clientToMaster, &(data->elt), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : elt");
-                ret = read(data->clientToMaster, &(data->nb), sizeof(int));
-                myassert(ret == sizeof(int), "Erreur lecture : nb");
-                ret = read(data->clientToMaster, &(data->min), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : min");
-                ret = read(data->clientToMaster, &(data->max), sizeof(float));
-                myassert(ret == sizeof(float), "Erreur lecture : max");
-                ret = read(data->clientToMaster, &(data->nbThreads), sizeof(int));
-                myassert(ret == sizeof(int), "Erreur lecture : nbThreads");
-                break;
-            default:
-                myassert(false, "Erreur switch case");
-                break;
-        }
-    }
 }
 
 void close_loop(Data *data){
