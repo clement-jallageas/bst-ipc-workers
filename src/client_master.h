@@ -42,4 +42,8 @@
 #define CLIENT_TO_MASTER    "pipe_client_to_master"
 #define MASTER_TO_CLIENT    "pipe_master_to_client"
 
+// Syncronisation master/client (pour semaphore)
+#define SEM_KEY_PATH        "client_master.h"
+#define SEM_KEY_ID          16
+
 #endif
