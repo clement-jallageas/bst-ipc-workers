@@ -15,6 +15,8 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
 
 #include "utils.h"
 #include "myassert.h"
@@ -44,6 +46,8 @@ typedef struct
     float min;              // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
     float max;              // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
     int nbThreads;          // pour CM_ORDER_LOCAL
+
+    int semSyncroClient_id; // id sémaphore pour la synchronisation (attente) avec le client 
 } Data;
 
 
@@ -425,23 +429,31 @@ void loop(Data *data)
 /************************************************************************
  * Création (des semaphores et) tubes nommés.
  ************************************************************************/
-void creation_main(){
+void creation_main(Data *data){
     int ret;
     ret = mkfifo(CLIENT_TO_MASTER, 0644); // 644 = rw-r--r--
     myassert(ret == 0, "Erreur creation tube nomme");
     ret = mkfifo(MASTER_TO_CLIENT, 0644);
     myassert(ret == 0, "Erreur creation tube nomme");
+
+    key_t key;
+    key = ftok(SEM_KEY_PATH, SEM_KEY_ID);
+    data->semSyncroClient_id = semget(key, 1, IPC_CREAT | IPC_EXCL | 0664);
+    myassert(data->semSyncroClient_id != -1, "Erreur semget");
 }
 
 /************************************************************************
  * Destruction (des semaphores et) tubes nommés.
  ************************************************************************/
-void destruction_main(){
+void destruction_main(Data data){
     int ret;
     ret = unlink(CLIENT_TO_MASTER);
     myassert(ret == 0, "Erreur suppression tube nomme");
     ret = unlink(MASTER_TO_CLIENT);
     myassert(ret == 0, "Erreur suppression tube nomme");
+    
+    ret = semctl(data.semSyncroClient_id, -1, IPC_RMID);
+    myassert(ret != -1, "Erreur suppression semaphore");
 }
 
 
