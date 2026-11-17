@@ -358,6 +358,17 @@ void close_loop(Data *data){
     myassert(ret == 0, "Erreur fermeture tube");
 }
 
+void attendre_finClient(Data data){
+    int ret;
+    struct sembuf operation;
+    operation.sem_num = 0;
+    operation.sem_op = -1;
+    operation.sem_flg = 0;
+
+    ret = semop(data.semSyncroClient_id, &operation, 1);
+    myassert(ret != -1, "Erreur vendre sema");
+}
+
 
 /************************************************************************
  * boucle principale de communication avec le client
@@ -416,6 +427,7 @@ void loop(Data *data)
         //     il est important d'ouvrir et fermer les tubes nommés à chaque itération
         //     voyez-vous pourquoi ?
         //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence) (a faire)
+
         close_loop(data);
 
         TRACE0("[master] fin ordre\n");
@@ -438,6 +450,7 @@ void creation_main(Data *data){
 
     key_t key;
     key = ftok(SEM_KEY_PATH, SEM_KEY_ID);
+    myassert(key != -1, "Erreur creation clé sema");
     data->semSyncroClient_id = semget(key, 1, IPC_CREAT | IPC_EXCL | 0664);
     myassert(data->semSyncroClient_id != -1, "Erreur semget");
     ret = semctl(data->semSyncroClient_id, 0, SETVAL, 0);
