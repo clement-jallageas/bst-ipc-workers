@@ -15,6 +15,8 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
 
 #include "utils.h"
 #include "myassert.h"
@@ -46,16 +48,16 @@
 typedef struct {
     // communication avec le master
     //TODO (fait)
-    int clientToMaster; //fd en ecriture : tube nommé pour envoyer des informations au master
-    int masterToClient; //fd en lecture : tube nommé pour recevoir des informations du master
+    int clientToMaster;         //fd en ecriture : tube nommé pour envoyer des informations au master
+    int masterToClient;         //fd en lecture : tube nommé pour recevoir des informations du master
     // infos pour le travail à faire (récupérées sur la ligne de commande)
-    int order;     // ordre de l'utilisateur (cf. CM_ORDER_* dans client_master.h)
-    float elt;     // pour CM_ORDER_EXIST, CM_ORDER_INSERT, CM_ORDER_LOCAL
-    int nb;        // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
-    float min;     // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
-    float max;     // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
-    int nbThreads; // pour CM_ORDER_LOCAL
-} Data;
+    int order;                  // ordre de l'utilisateur (cf. CM_ORDER_* dans client_master.h)
+    float elt;                  // pour CM_ORDER_EXIST, CM_ORDER_INSERT, CM_ORDER_LOCAL
+    int nb;                     // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    float min;                  // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    float max;                  // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
+    int nbThreads;              // pour CM_ORDER_LOCAL
+ } Data;
 
 
 /************************************************************************
@@ -376,6 +378,26 @@ void fermetureTubeClient(Data data){
     myassert(ret == 0, "erreur fermeture");
 }
 
+/************************************************************************
+ * Fonction ouvrir semaphore
+ ************************************************************************/
+void unlockMaster(){
+    key_t key;
+    int semId, ret;
+    key = ftok(SEM_KEY_PATH, SEM_KEY_ID);
+    myassert(key != -1, "erreur creation cle");
+    semId = semget(key, 1, 0664);
+    myassert(semId != -1, "Erreur recuperation semaphore client");
+
+    struct sembuf operation;
+    operation.sem_num = 0;
+    operation.sem_op = 1;
+    operation.sem_flg = 0;
+
+    ret = semop(semId, &operation, 1);
+    myassert(ret != -1, "erreur operation semaphore client");
+}
+
 
 /************************************************************************
  * Fonction principale
@@ -413,7 +435,8 @@ int main(int argc, char * argv[])
         // N'hésitez pas à faire des fonctions annexes ; si la fonction main
         // ne dépassait pas une trentaine de lignes, ce serait bien.
         fermetureTubeClient(data);
-        
+
+        unlockMaster();        
     }
     
     return EXIT_SUCCESS;
