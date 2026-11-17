@@ -440,6 +440,7 @@ void creation_main(Data *data){
     key = ftok(SEM_KEY_PATH, SEM_KEY_ID);
     data->semSyncroClient_id = semget(key, 1, IPC_CREAT | IPC_EXCL | 0664);
     myassert(data->semSyncroClient_id != -1, "Erreur semget");
+    ret = semctl(data->semSyncroClient_id, 0, SETVAL, 0);
 }
 
 /************************************************************************
