@@ -478,6 +478,9 @@ void destruction_main(Data data){
     
     ret = semctl(data.semSyncroClient_id, -1, IPC_RMID);
     myassert(ret != -1, "Erreur suppression semaphore");
+
+    ret = semctl(data.mutexClientSC_id, -1, IPC_RMID);
+    myassert(ret != -1, "Erreur suppression mutex");
 }
 
 
