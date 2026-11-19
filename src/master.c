@@ -381,8 +381,6 @@ void loop(Data *data)
 {
     bool end = false;
 
-    init(data);
-
     while (! end)
     {
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
