@@ -483,7 +483,6 @@ int main(int argc, char * argv[])
         //
         // N'hésitez pas à faire des fonctions annexes ; si la fonction main
         // ne dépassait pas une trentaine de lignes, ce serait bien.
-        sleep(10);
         fermetureTubeClient(data);
         sortirSC(data);
 
