@@ -403,22 +403,23 @@ static void unlockMaster(){
 /************************************************************************
  * Fonction recup mutex
  ************************************************************************/
-static int recupererMutex(){
+static void recupererMutex(Data *data){
     key_t key;
     int mutexId;
 
     key = ftok(SEM_MUTEX_KEY_PATH, SEM_KEY_ID);
     myassert(key != -1, "erreur creation cle");
-    mutexId = semget(key, 1, 0664);
+    mutexId = semget(key, 1, 0);
     myassert(mutexId != -1, "Erreur recuperation semaphore client");
 
-    return mutexId;
+    data->mutexId = mutexId;
 }
 
 /************************************************************************
  * Fonction entrer de section critique
  ************************************************************************/
 static void enterSC(Data *data){
+    recupererMutex(&data);
     int ret;
 
     struct sembuf operation;
@@ -433,7 +434,7 @@ static void enterSC(Data *data){
 /************************************************************************
  * Fonction sortir de section critique
  ************************************************************************/
-static void sortirSC(Data *data){
+static void sortirSC(Data data){
     int ret;
 
     struct sembuf operation;
@@ -441,7 +442,7 @@ static void sortirSC(Data *data){
     operation.sem_op = 1;
     operation.sem_flg = 0;
 
-    ret = semop(data->mutexId, &operation, 1);
+    ret = semop(data.mutexId, &operation, 1);
     myassert(ret != -1, "erreur sortirSC mutex client");
 }
 
@@ -466,7 +467,6 @@ int main(int argc, char * argv[])
         //       . les ouvertures sont bloquantes, il faut s'assurer que
         //         le master ouvre les tubes dans le même ordre
         //END TODO
-        data.mutexId = recupererMutex();
         enterSC(&data);
         ouvertureTubeClient(&data);
 
@@ -484,7 +484,7 @@ int main(int argc, char * argv[])
         // N'hésitez pas à faire des fonctions annexes ; si la fonction main
         // ne dépassait pas une trentaine de lignes, ce serait bien.
         fermetureTubeClient(data);
-        sortirSC(&data);
+        sortirSC(data);
 
         unlockMaster();        
     }
