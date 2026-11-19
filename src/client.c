@@ -419,7 +419,7 @@ static void recupererMutex(Data *data){
  * Fonction entrer de section critique
  ************************************************************************/
 static void enterSC(Data *data){
-    recupererMutex(&data);
+    recupererMutex(data);
     int ret;
 
     struct sembuf operation;

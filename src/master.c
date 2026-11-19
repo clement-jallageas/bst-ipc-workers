@@ -48,7 +48,7 @@ typedef struct
     int nbThreads;          // pour CM_ORDER_LOCAL
 
     int semSyncroClient_id; // id sémaphore pour la synchronisation (attente) avec le client 
-    int mutexClientSC_id    // id mutex pour la section critique des clients
+    int mutexClientSC_id;    // id mutex pour la section critique des clients
 } Data;
 
 
