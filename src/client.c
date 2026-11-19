@@ -57,6 +57,7 @@ typedef struct {
     float min;                  // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
     float max;                  // pour CM_ORDER_INSERT_MANY, CM_ORDER_LOCAL
     int nbThreads;              // pour CM_ORDER_LOCAL
+    int mutexId;                // pour mutex et SC
  } Data;
 
 
@@ -381,9 +382,10 @@ void fermetureTubeClient(Data data){
 /************************************************************************
  * Fonction ouvrir semaphore
  ************************************************************************/
-void unlockMaster(){
+static void unlockMaster(){
     key_t key;
     int semId, ret;
+
     key = ftok(SEM_KEY_PATH, SEM_KEY_ID);
     myassert(key != -1, "erreur creation cle");
     semId = semget(key, 1, 0664);
@@ -396,6 +398,51 @@ void unlockMaster(){
 
     ret = semop(semId, &operation, 1);
     myassert(ret != -1, "erreur operation semaphore client");
+}
+
+/************************************************************************
+ * Fonction recup mutex
+ ************************************************************************/
+static int recupererMutex(){
+    key_t key;
+    int mutexId;
+
+    key = ftok(SEM_MUTEX_KEY_PATH, SEM_KEY_ID);
+    myassert(key != -1, "erreur creation cle");
+    mutexId = semget(key, 1, 0664);
+    myassert(mutexId != -1, "Erreur recuperation semaphore client");
+
+    return mutexId;
+}
+
+/************************************************************************
+ * Fonction entrer de section critique
+ ************************************************************************/
+static void enterSC(int mutexId){
+    int ret;
+
+    struct sembuf operation;
+    operation.sem_num = 0;
+    operation.sem_op = -1;
+    operation.sem_flg = 0;
+
+    ret = semop(mutexId, &operation, 1);
+    myassert(ret != -1, "erreur entrerSC mutex client");
+}
+
+/************************************************************************
+ * Fonction sortir de section critique
+ ************************************************************************/
+static void sortirSC(int mutexId){
+    int ret;
+
+    struct sembuf operation;
+    operation.sem_num = 0;
+    operation.sem_op = 1;
+    operation.sem_flg = 0;
+
+    ret = semop(mutexId, &operation, 1);
+    myassert(ret != -1, "erreur sortirSC mutex client");
 }
 
 
@@ -419,6 +466,8 @@ int main(int argc, char * argv[])
         //       . les ouvertures sont bloquantes, il faut s'assurer que
         //         le master ouvre les tubes dans le même ordre
         //END TODO
+        data.mutexId = recupererMutex();
+        enterSC(&data);
         ouvertureTubeClient(&data);
 
         sendData(&data);
@@ -435,6 +484,7 @@ int main(int argc, char * argv[])
         // N'hésitez pas à faire des fonctions annexes ; si la fonction main
         // ne dépassait pas une trentaine de lignes, ce serait bien.
         fermetureTubeClient(data);
+        sortirSC(&data);
 
         unlockMaster();        
     }

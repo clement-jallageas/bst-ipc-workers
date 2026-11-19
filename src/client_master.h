@@ -45,5 +45,6 @@
 // Syncronisation master/client (pour semaphore)
 #define SEM_KEY_PATH        "client_master.h"
 #define SEM_KEY_ID          16
+#define SEM_MUTEX_KEY_PATH  "client.c"
 
 #endif
