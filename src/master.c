@@ -463,7 +463,7 @@ void creation_main(Data *data){
     myassert(key_mutex != -1, "Erreur creation clé mutex");
     data->mutexClientSC_id = semget(key_mutex, 1, IPC_CREAT | IPC_EXCL | 0664);
     myassert(data->mutexClientSC_id != -1, "Erreur semget");
-    ret = semctl(data->mutexClientSC_id, 0, SETVAL, 0);
+    ret = semctl(data->mutexClientSC_id, 0, SETVAL, 1);
 }
 
 /************************************************************************
