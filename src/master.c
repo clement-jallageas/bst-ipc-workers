@@ -48,6 +48,7 @@ typedef struct
     int nbThreads;          // pour CM_ORDER_LOCAL
 
     int semSyncroClient_id; // id sémaphore pour la synchronisation (attente) avec le client 
+    int mutexClientSC_id    // id mutex pour la section critique des clients
 } Data;
 
 
@@ -83,6 +84,9 @@ void init(Data *data)
     data->min       = 0.0f;
     data->max       = 0.0f;
     data->nbThreads = 0;
+
+    data->semSyncroClient_id = -1;
+    data->mutexClientSC_id = -1;
 }
 
 
@@ -448,12 +452,18 @@ void creation_main(Data *data){
     ret = mkfifo(MASTER_TO_CLIENT, 0644);
     myassert(ret == 0, "Erreur creation tube nomme");
 
-    key_t key;
-    key = ftok(SEM_KEY_PATH, SEM_KEY_ID);
-    myassert(key != -1, "Erreur creation clé sema");
-    data->semSyncroClient_id = semget(key, 1, IPC_CREAT | IPC_EXCL | 0664);
+    key_t key_sema, key_mutex;
+    key_sema = ftok(SEM_KEY_PATH, SEM_KEY_ID);
+    myassert(key_sema != -1, "Erreur creation clé sema");
+    data->semSyncroClient_id = semget(key_sema, 1, IPC_CREAT | IPC_EXCL | 0664);
     myassert(data->semSyncroClient_id != -1, "Erreur semget");
     ret = semctl(data->semSyncroClient_id, 0, SETVAL, 0);
+
+    key_mutex = ftok(SEM_MUTEX_KEY_PATH, SEM_KEY_ID);
+    myassert(key_mutex != -1, "Erreur creation clé mutex");
+    data->mutexClientSC_id = semget(key_mutex, 1, IPC_CREAT | IPC_EXCL | 0664);
+    myassert(data->mutexClientSC_id != -1, "Erreur semget");
+    ret = semctl(data->mutexClientSC_id, 0, SETVAL, 0);
 }
 
 /************************************************************************
@@ -468,6 +478,9 @@ void destruction_main(Data data){
     
     ret = semctl(data.semSyncroClient_id, -1, IPC_RMID);
     myassert(ret != -1, "Erreur suppression semaphore");
+
+    ret = semctl(data.mutexClientSC_id, -1, IPC_RMID);
+    myassert(ret != -1, "Erreur suppression mutex");
 }
 
 
