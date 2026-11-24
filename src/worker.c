@@ -308,6 +308,12 @@ void loop(Data *data)
  * Programme principal
  ************************************************************************/
 
+void liberer_main(Data* data){
+    int ret;
+    ret = close(data->workersToMaster);
+    myassert(ret == 0, "Erreur fermeture tube");
+}
+
 int main(int argc, char * argv[])
 {
     Data data;
@@ -327,6 +333,7 @@ int main(int argc, char * argv[])
     loop(&data);
 
     //TODO libérer les ressources : fermer les tubes, ...
+    liberer_main(&data);
 
     TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), data.value /*TODO élément*/);
     return EXIT_SUCCESS;
