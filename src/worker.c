@@ -29,7 +29,7 @@ typedef struct
     // communication avec le fils gauche s'il existe (2 tubes)
     // communication avec le fils droit s'il existe (2 tubes)
     //TODO
-    int value;
+    float value;
     int card;
     
     int workerToFather;
@@ -68,10 +68,18 @@ static void parseArgs(int argc, char * argv[], Data *data)
         usage(argv[0], "Nombre d'arguments incorrect");
 
     //TODO initialisation data
-    data->value = atoi(argv[1]);
+    //Initialisation avec les données recues
+    data->value = atof(argv[1]);
     data->fatherToWorker = atoi(argv[2]);
     data->workerToFather = atoi(argv[3]);
     data->workersToMaster = atoi(argv[4]);
+
+    //Initialisation des autres données de data
+    data->card = 1;
+    data->workerToRightSon = -1;
+    data->rightSonToWorker = -1;
+    data->workerToLeftSon = -1;
+    data->leftSonToWorker = -1;
     //END TODO
 }
 
@@ -290,7 +298,7 @@ void loop(Data *data)
             break;
         }
 
-        TRACE3("    [worker (%d, %d) {%g}] : fin ordre\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+        TRACE3("    [worker (%d, %d) {%g}] : fin ordre\n", getpid(), getppid(), data->value /*TODO élément*/);
     }
 }
 
@@ -303,7 +311,7 @@ int main(int argc, char * argv[])
 {
     Data data;
     parseArgs(argc, argv, &data);
-    TRACE3("    [worker (%d, %d) {%g}] : début worker\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : début worker\n", getpid(), getppid(), data.value /*TODO élément*/);
 
     //TODO envoyer au master l'accusé de réception d'insertion (cf. master_worker.h)
     //TODO note : en effet si je suis créé c'est qu'on vient d'insérer un élément : moi
@@ -312,6 +320,11 @@ int main(int argc, char * argv[])
 
     //TODO libérer les ressources : fermer les tubes, ...
 
-    TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), data.value /*TODO élément*/);rdry$^pl:fgyl:ml!lpl*ùlgm$
+    h^$m
+    $h:l
+    ^$m*
+    l$
+    hvm
     return EXIT_SUCCESS;
 }
