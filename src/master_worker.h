@@ -38,5 +38,6 @@
 // . communications
 // . lancement d'un worker
 //END TODO
+#define WORKERS_TO_MASTER    "pipe_workers_to_master"
 
 #endif

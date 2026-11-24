@@ -12,6 +12,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <fcntl.h>
 
 #include "utils.h"
 #include "myassert.h"
@@ -315,16 +316,13 @@ int main(int argc, char * argv[])
 
     //TODO envoyer au master l'accusé de réception d'insertion (cf. master_worker.h)
     //TODO note : en effet si je suis créé c'est qu'on vient d'insérer un élément : moi
+    data.workersToMaster = open(WORKERS_TO_MASTER, O_WRONLY);
+    myassert(data.workersToMaster != -1, "Erreur ouverture tube");
 
     loop(&data);
 
     //TODO libérer les ressources : fermer les tubes, ...
 
-    TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), data.value /*TODO élément*/);rdry$^pl:fgyl:ml!lpl*ùlgm$
-    h^$m
-    $h:l
-    ^$m*
-    l$
-    hvm
+    TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), data.value /*TODO élément*/);
     return EXIT_SUCCESS;
 }
