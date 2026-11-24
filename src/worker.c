@@ -39,7 +39,7 @@ typedef struct
 
     int workerToRightSon;
     int rightSonToWorker;
-    
+
     int workerToLeftSon;
     int leftSonToWorker;
 } Data;
@@ -68,13 +68,10 @@ static void parseArgs(int argc, char * argv[], Data *data)
         usage(argv[0], "Nombre d'arguments incorrect");
 
     //TODO initialisation data
-    
-    //TODO (à enlever) il faut remplir la structure data dans le code ci-dessus
-    float elt = strtof(argv[1], NULL);
-    int fdIn = strtol(argv[2], NULL, 10);
-    int fdOut = strtol(argv[3], NULL, 10);
-    int fdToMaster = strtol(argv[4], NULL, 10);
-    printf("%g %d %d %d\n", elt, fdIn, fdOut, fdToMaster);
+    data->value = atoi(argv[1]);
+    data->fatherToWorker = atoi(argv[2]);
+    data->workerToFather = atoi(argv[3]);
+    data->workersToMaster = atoi(argv[4]);
     //END TODO
 }
 
