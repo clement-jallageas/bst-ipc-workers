@@ -29,7 +29,19 @@ typedef struct
     // communication avec le fils gauche s'il existe (2 tubes)
     // communication avec le fils droit s'il existe (2 tubes)
     //TODO
-    int dummy;  //TODO à enlever (présent pour éviter le warning)
+    int value;
+    int card;
+    
+    int workerToFather;
+    int fatherToWorker;
+
+    int workersToMaster;
+
+    int workerToRightSon;
+    int rightSonToWorker;
+    
+    int workerToLeftSon;
+    int leftSonToWorker;
 } Data;
 
 
