@@ -60,6 +60,17 @@ typedef struct {
     int mutexId;                // pour mutex et SC
  } Data;
 
+ /************************************************************************
+ * structure stockant les arguments du thread (Data d'un thread)
+ ************************************************************************/
+typedef struct {
+    const float *tab;       //pointeur vers le tableau ou on recherche
+    int min;                //index minium ou le thread cherche
+    int max;                //index maximum ou le thread cherche
+    float elt;              //element que le thread cherche
+    int *result;            //pointeur vers le total de elt dans le tab
+    pthread_mutex_t *mutex; //mutex pour section critique a l'acces au result
+} ThreadData;
 
 /************************************************************************
  * Usage
@@ -198,11 +209,11 @@ static void parseArgs(int argc, char * argv[], Data *data)
 // Un thread s'occupe d'une portion du tableau et compte en interne le nombre de fois
 // où l'élément recherché est présent dans cette portion. On ajoute alors,
 // en section critique, ce nombre au compteur partagé par tous les threads.
-// Le compteur partagé est la variable "result" de "lauchThreads".
+// Le compteur partagé est la variable "result" de "launchThreads".
 // A vous de voir les paramètres nécessaires  (aucune variable globale autorisée)
 //END TODO
 
-void lauchThreads(const Data *data)
+void launchThreads(const Data *data)
 {
     //TODO déclarations nécessaires : mutex, ...
     int result = 0;
@@ -456,7 +467,7 @@ int main(int argc, char * argv[])
     parseArgs(argc, argv, &data);
 
     if (data.order == CM_ORDER_LOCAL)
-        lauchThreads(&data);
+        launchThreads(&data);
     else
     {
         //TODO
