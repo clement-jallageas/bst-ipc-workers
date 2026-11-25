@@ -150,10 +150,10 @@ static void minimumAction(Data *data)
     //END TODO
     int ret;
     int answer = MW_ANSWER_MINIMUM;
-    ret = write(data->workerToFather, &answer, sizeof(int));
+    ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse minimum");
     answer = data->value;
-    ret = write(data->workerToFather, &answer, sizeof(int));
+    ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture valeur minimum");
 }
 
@@ -163,12 +163,19 @@ static void minimumAction(Data *data)
  ************************************************************************/
 static void maximumAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre maximum\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre maximum\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
     // cf. explications pour le minimum
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_MAXIMUM;
+    ret = write(data->workersToMaster, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse maximum");
+    answer = data->value;
+    ret = write(data->workersToMaster, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture valeur maximum");
 }
 
 
