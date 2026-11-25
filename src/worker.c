@@ -231,10 +231,10 @@ static void sumAction(Data *data)
     //END TODO
     int ret;
     int answer = MW_ANSWER_SUM;
-    ret = write(data->workersToFather, &answer, sizeof(int));
+    ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse sum");
     answer = data->value;
-    ret = write(data->workersToFather, &answer, sizeof(int));
+    ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture valeur sum");
 }
 
@@ -244,7 +244,7 @@ static void sumAction(Data *data)
  ************************************************************************/
 static void insertAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre insert\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre insert\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -267,6 +267,10 @@ static void insertAction(Data *data)
     //       . envoyer au worker droit élément à insérer
     //       . note : c'est un des descendants qui enverra l'accusé de réception au master
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_INSERT;
+    ret = write(data->workersToMaster, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse insert");
 }
 
 
@@ -275,7 +279,7 @@ static void insertAction(Data *data)
  ************************************************************************/
 static void printAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre print\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre print\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -288,6 +292,10 @@ static void printAction(Data *data)
     //       . recevoir accusé de réception (cf. master_worker.h)
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_PRINT;
+    ret = write(data->workerToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse print");
 }
 
 void receiveOrder(Data *data){
