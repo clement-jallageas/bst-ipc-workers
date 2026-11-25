@@ -213,6 +213,26 @@ static void parseArgs(int argc, char * argv[], Data *data)
 // A vous de voir les paramètres nécessaires  (aucune variable globale autorisée)
 //END TODO
 
+/************************************************************************
+ * Partie multi-thread
+ ************************************************************************/
+static void *workThread(void *arg){
+    ThreadData *data = (ThreadData *) arg;
+    
+    int count = 0;
+    
+    for (int i = data->min; i < data->max; i++){
+        if (data->tab[i] == data->elt){
+            count++;
+        }
+    }
+
+    //on prend et on vend le mutex pour modifier la valeur commune totale
+    pthread_mutex_lock(data->mutex);
+    *(data->result) += count;
+    pthread_mutex_unlock(data->mutex);
+}
+
 void launchThreads(const Data *data)
 {
     //TODO déclarations nécessaires : mutex, ...
