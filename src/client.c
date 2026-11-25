@@ -237,11 +237,47 @@ void launchThreads(const Data *data)
 {
     //TODO déclarations nécessaires : mutex, ...
     int result = 0;
+
+    pthread_mutex_t mutex;
+    pthread_mutex_init(&mutex, NULL);
+
     float * tab = ut_generateTab(data->nb, data->min, data->max, 0);  // cf. utils.h
 
+    pthread_t *threads = malloc(data->nbThreads * sizeof(pthread_t));
+    ThreadData *threadDatas = malloc(data->nbThreads * sizeof(ThreadData));
+
     //TODO lancement des threads
+    int nbEltSearch = data->nb / data->nbThreads;
+    int remainer = data->nb % data->nbThreads;
+
+    int currentMin, currentMax;
+    currentMin = 0; 
+
+    for (int i = 0; i < data->nbThreads; i++){
+        currentMax = currentMin + nbEltSearch;
+        //repartir le reste de la division du tableau le plus equitable possible
+        if (i < remainder) currentMax++;
+
+        //on rempli les valeurs des arguments pour chaque threads
+        threadDatas[i].tab = tab;
+        threadDatas[i].min = currentMin;
+        threadDatas[i].max = currentMax;
+        threadDatas[i].elt = data->elt;
+        threadDatas[i].result = &result;
+        threadDatas[i].mutex = &mutex;
+
+        //on créé le thread en lui donnant sa fonction puis ses arguments
+        int ret = pthread_creat(&threads[i], NULL, workThread, &threadDatas[i]);
+        myassert(ret == 0, "erreru creation thread");
+
+        currentMin = currentMax;
+    }
 
     //TODO attente de la fin des threads
+    for (int i = 0; i < data->nbThreads; i++) {
+        //attends les threads 1 par 1
+        pthread_join(threads[i], NULL);
+    }
 
     // résultat (result a été rempli par les threads)
     // affichage du tableau si pas trop gros
@@ -269,7 +305,11 @@ void launchThreads(const Data *data)
     else
         printf("=> PB ! le résultat calculé par les threads est incorrect\n");
 
-    //TODO libération des ressources    
+    //TODO libération des ressources
+    free(threads);
+    free(threadDatas);
+    free(tab);
+    pthread_mutex_destroy(&mutex);
 }
 
 
