@@ -32,6 +32,8 @@ typedef struct
     //TODO
     float value;
     int card;
+
+    int order;
     
     int workerToFather;
     int fatherToWorker;
@@ -77,6 +79,7 @@ static void parseArgs(int argc, char * argv[], Data *data)
 
     //Initialisation des autres données de data
     data->card = 1;
+    data->order = -1;
     data->workerToRightSon = -1;
     data->rightSonToWorker = -1;
     data->workerToLeftSon = -1;
@@ -255,6 +258,11 @@ static void printAction(Data *data)
     //END TODO
 }
 
+void receiveOrder(Data *data){
+    int ret;
+    ret = read(data->clientToMaster, &(data->order), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur lecture : order");
+}
 
 /************************************************************************
  * Boucle principale de traitement
@@ -265,7 +273,9 @@ void loop(Data *data)
 
     while (! end)
     {
-        int order = MW_ORDER_STOP;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du père
+        receiveOrder(data);
+        int order = data->order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du père
+
         switch(order)
         {
           case MW_ORDER_STOP:
