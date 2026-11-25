@@ -184,7 +184,7 @@ static void maximumAction(Data *data)
  ************************************************************************/
 static void existAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre exist\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre exist\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -205,6 +205,10 @@ static void existAction(Data *data)
     //       . envoyer au worker droit élément à tester
     //       . note : c'est un des descendants qui enverra le résultat au master
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_EXIST_NO;
+    ret = write(data->workersToMaster, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse exist");
 }
 
 
