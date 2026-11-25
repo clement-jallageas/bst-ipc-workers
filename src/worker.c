@@ -93,7 +93,7 @@ static void parseArgs(int argc, char * argv[], Data *data)
  ************************************************************************/
 void stopAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre stop\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre stop\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -110,7 +110,7 @@ void stopAction(Data *data)
  ************************************************************************/
 static void howManyAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre how many\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre how many\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -122,6 +122,13 @@ static void howManyAction(Data *data)
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
     // - envoyer les résultats (les cumuls des deux quantités + la valeur locale) au père
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_HOW_MANY;
+    ret = write(data->workerToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse how many");
+    answer = 1;
+    ret = write(data->workerToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse how many");
 }
 
 
@@ -331,7 +338,7 @@ void main_openPipes(Data* data){
     data->workerToFather = open(WORKER_TO_FATHER, O_WRONLY);
     myassert(data->workerToFather != -1, "Erreur ouverture tube");
 
-    data->fatherToWorker = open(FATHER_TO_WORKER, O_WRONLY);
+    data->fatherToWorker = open(FATHER_TO_WORKER, O_RDONLY);
     myassert(data->fatherToWorker != -1, "Erreur ouverture tube");
 }
 
