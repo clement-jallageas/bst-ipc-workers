@@ -217,7 +217,7 @@ static void existAction(Data *data)
  ************************************************************************/
 static void sumAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre sum\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre sum\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -229,6 +229,13 @@ static void sumAction(Data *data)
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
     // - envoyer le résultat (le cumul des deux quantités + la valeur locale) au père
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_SUM;
+    ret = write(data->workersToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse sum");
+    answer = data->value;
+    ret = write(data->workersToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture valeur sum");
 }
 
 
