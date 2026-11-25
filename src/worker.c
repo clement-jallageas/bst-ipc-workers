@@ -128,7 +128,7 @@ static void howManyAction(Data *data)
     myassert(ret == sizeof(int), "erreur ecriture reponse how many");
     answer = 1;
     ret = write(data->workerToFather, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse how many");
+    myassert(ret == sizeof(int), "erreur ecriture valeur how many");
 }
 
 
@@ -137,7 +137,7 @@ static void howManyAction(Data *data)
  ************************************************************************/
 static void minimumAction(Data *data)
 {
-    TRACE3("    [worker (%d, %d) {%g}] : ordre minimum\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : ordre minimum\n", getpid(), getppid(), data->value /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
@@ -148,6 +148,13 @@ static void minimumAction(Data *data)
     //       . envoyer au worker gauche ordre minimum (cf. master_worker.h)
     //       . note : c'est un des descendants qui enverra le résultat au master
     //END TODO
+    int ret;
+    int answer = MW_ANSWER_MINIMUM;
+    ret = write(data->workerToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse minimum");
+    answer = data->value;
+    ret = write(data->workerToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture valeur minimum");
 }
 
 
