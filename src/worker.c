@@ -321,7 +321,7 @@ void main_openPipes(Data* data){
     data->workerToFather = open(WORKER_TO_FATHER, O_WRONLY);
     myassert(data->workerToFather != -1, "Erreur ouverture tube");
 
-    data->fatherToWorker = open(WORKERS_TO_MASTER, O_WRONLY);
+    data->fatherToWorker = open(FATHER_TO_WORKER, O_WRONLY);
     myassert(data->fatherToWorker != -1, "Erreur ouverture tube");
 }
 
