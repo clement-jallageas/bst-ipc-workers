@@ -308,10 +308,44 @@ void loop(Data *data)
  * Programme principal
  ************************************************************************/
 
-void liberer_main(Data* data){
+void main_openPipes(Data* data){
     int ret;
-    ret = close(data->workersToMaster);
-    myassert(ret == 0, "Erreur fermeture tube");
+
+    //Ouverture tube vers Master + envoi accusé de réception d'insertion
+    data->workersToMaster = open(WORKERS_TO_MASTER, O_WRONLY);
+    myassert(data->workersToMaster != -1, "Erreur ouverture tube");
+    ret = write(data->workersToMaster, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse creation");
+
+    //Ouverture des tubes de communication avec le père
+    data->workerToFather = open(WORKER_TO_FATHER, O_WRONLY);
+    myassert(data->workerToFather != -1, "Erreur ouverture tube");
+
+    data->fatherToWorker = open(FATHER_TO_WORKER, O_WRONLY);
+    myassert(data->fatherToWorker != -1, "Erreur ouverture tube");
+}
+
+void main_closePipes(Data* data){
+    int ret;
+    ret = close(data->fatherToWorker)
+    myassert(close == 0, "Erreur close pipe");
+    ret = close(data->workerToFather)
+    myassert(close == 0, "Erreur close pipe");
+    ret = close(data->workersToMaster)
+    myassert(close == 0, "Erreur close pipe");
+
+    if (data->workerToLeftSon != -1){
+        ret = close(data->workerToLeftSon)
+        myassert(close == 0, "Erreur close pipe");
+        ret = close(data->leftSonToWorker)
+        myassert(close == 0, "Erreur close pipe");
+    }
+    if (data->workerToRightSon != -1){
+        ret = close(data->workerToRightSon)
+        myassert(close == 0, "Erreur close pipe");
+        ret = close(data->rightSonToWorker)
+        myassert(close == 0, "Erreur close pipe");
+    }
 }
 
 int main(int argc, char * argv[])
@@ -322,18 +356,12 @@ int main(int argc, char * argv[])
 
     //TODO envoyer au master l'accusé de réception d'insertion (cf. master_worker.h)
     //TODO note : en effet si je suis créé c'est qu'on vient d'insérer un élément : moi
-    int ret;
-    int answer = MW_ANSWER_INSERT;
-    data.workersToMaster = open(WORKERS_TO_MASTER, O_WRONLY);
-    myassert(data.workersToMaster != -1, "Erreur ouverture tube");
-    ret = write(data.workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse creation");
-
+    main_openPipes(&data);
 
     loop(&data);
 
     //TODO libérer les ressources : fermer les tubes, ...
-    liberer_main(&data);
+    main_closePipes(&data);
 
     TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), data.value /*TODO élément*/);
     return EXIT_SUCCESS;

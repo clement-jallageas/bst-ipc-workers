@@ -38,6 +38,8 @@
 // . communications
 // . lancement d'un worker
 //END TODO
-#define WORKERS_TO_MASTER    "pipe_workers_to_master"
+#define WORKERS_TO_MASTER    "pipes/pipe_workers_to_master"
+#define WORKER_TO_FATHER    "pipes/pipe_worker_to_father"
+#define FATHER_TO_WORKER    "pipes/pipe_father_to_worker"
 
 #endif
