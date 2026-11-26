@@ -359,23 +359,13 @@ void loop(Data *data)
 
 
 /************************************************************************
- * Ouverture des tubes nécessaires pour le main
+ * Envoi accusé de reception d'insertion au master apres la creation (debut du main)
  ************************************************************************/
-void main_openPipes(Data* data){
+void send_created(Data* data){
     int ret;
-
-    //Ouverture tube vers Master + envoi accusé de réception d'insertion
-    data->workersToMaster = open(WORKERS_TO_MASTER, O_WRONLY);
-    myassert(data->workersToMaster != -1, "Erreur ouverture tube");
+    //Envoi accusé de réception d'insertion
     ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse creation");
-
-    //Ouverture des tubes de communication avec le père
-    data->workerToFather = open(WORKER_TO_FATHER, O_WRONLY);
-    myassert(data->workerToFather != -1, "Erreur ouverture tube");
-
-    data->fatherToWorker = open(FATHER_TO_WORKER, O_RDONLY);
-    myassert(data->fatherToWorker != -1, "Erreur ouverture tube");
 }
 
 /************************************************************************
@@ -415,7 +405,7 @@ int main(int argc, char * argv[])
 
     //TODO envoyer au master l'accusé de réception d'insertion (cf. master_worker.h)
     //TODO note : en effet si je suis créé c'est qu'on vient d'insérer un élément : moi
-    main_openPipes(&data);
+    send_created(&data);
 
     loop(&data);
 
