@@ -60,6 +60,17 @@ typedef struct {
     int mutexId;                // pour mutex et SC
  } Data;
 
+ /************************************************************************
+ * structure stockant les arguments du thread (Data d'un thread)
+ ************************************************************************/
+typedef struct {
+    const float *tab;       //pointeur vers le tableau ou on recherche
+    int min;                //index minium ou le thread cherche
+    int max;                //index maximum ou le thread cherche
+    float elt;              //element que le thread cherche
+    int *result;            //pointeur vers le total de elt dans le tab
+    pthread_mutex_t *mutex; //mutex pour section critique a l'acces au result
+} ThreadData;
 
 /************************************************************************
  * Usage
@@ -198,19 +209,75 @@ static void parseArgs(int argc, char * argv[], Data *data)
 // Un thread s'occupe d'une portion du tableau et compte en interne le nombre de fois
 // où l'élément recherché est présent dans cette portion. On ajoute alors,
 // en section critique, ce nombre au compteur partagé par tous les threads.
-// Le compteur partagé est la variable "result" de "lauchThreads".
+// Le compteur partagé est la variable "result" de "launchThreads".
 // A vous de voir les paramètres nécessaires  (aucune variable globale autorisée)
 //END TODO
 
-void lauchThreads(const Data *data)
+/************************************************************************
+ * Partie multi-thread
+ ************************************************************************/
+static void *workThread(void *arg){
+    ThreadData *data = (ThreadData *) arg;
+    
+    int count = 0;
+    
+    for (int i = data->min; i < data->max; i++){
+        if (data->tab[i] == data->elt){
+            count++;
+        }
+    }
+
+    //on prend et on vend le mutex pour modifier la valeur commune totale
+    pthread_mutex_lock(data->mutex);
+    *(data->result) += count;
+    pthread_mutex_unlock(data->mutex);
+}
+
+void launchThreads(const Data *data)
 {
     //TODO déclarations nécessaires : mutex, ...
     int result = 0;
+
+    pthread_mutex_t mutex;
+    pthread_mutex_init(&mutex, NULL);
+
     float * tab = ut_generateTab(data->nb, data->min, data->max, 0);  // cf. utils.h
 
+    pthread_t *threads = malloc(data->nbThreads * sizeof(pthread_t));
+    ThreadData *threadDatas = malloc(data->nbThreads * sizeof(ThreadData));
+
     //TODO lancement des threads
+    int nbEltSearch = data->nb / data->nbThreads;
+    int remainer = data->nb % data->nbThreads;
+
+    int currentMin, currentMax;
+    currentMin = 0; 
+
+    for (int i = 0; i < data->nbThreads; i++){
+        currentMax = currentMin + nbEltSearch;
+        //repartir le reste de la division du tableau le plus equitable possible
+        if (i < remainder) currentMax++;
+
+        //on rempli les valeurs des arguments pour chaque threads
+        threadDatas[i].tab = tab;
+        threadDatas[i].min = currentMin;
+        threadDatas[i].max = currentMax;
+        threadDatas[i].elt = data->elt;
+        threadDatas[i].result = &result;
+        threadDatas[i].mutex = &mutex;
+
+        //on créé le thread en lui donnant sa fonction puis ses arguments
+        int ret = pthread_creat(&threads[i], NULL, workThread, &threadDatas[i]);
+        myassert(ret == 0, "erreru creation thread");
+
+        currentMin = currentMax;
+    }
 
     //TODO attente de la fin des threads
+    for (int i = 0; i < data->nbThreads; i++) {
+        //attends les threads 1 par 1
+        pthread_join(threads[i], NULL);
+    }
 
     // résultat (result a été rempli par les threads)
     // affichage du tableau si pas trop gros
@@ -238,7 +305,11 @@ void lauchThreads(const Data *data)
     else
         printf("=> PB ! le résultat calculé par les threads est incorrect\n");
 
-    //TODO libération des ressources    
+    //TODO libération des ressources
+    free(threads);
+    free(threadDatas);
+    free(tab);
+    pthread_mutex_destroy(&mutex);
 }
 
 
@@ -456,7 +527,7 @@ int main(int argc, char * argv[])
     parseArgs(argc, argv, &data);
 
     if (data.order == CM_ORDER_LOCAL)
-        lauchThreads(&data);
+        launchThreads(&data);
     else
     {
         //TODO
