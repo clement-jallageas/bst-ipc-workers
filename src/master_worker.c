@@ -16,7 +16,7 @@
 
 //TODO fonctions selon ce qu'il y a dans le .h
 void creation_fils(Data *data){
-    int ret, retFork;
+    int ret;
     int pereToFils[2];
     int filsToPere[2];
     int allWorkersToMaster[2];
