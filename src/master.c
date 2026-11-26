@@ -134,17 +134,35 @@ void orderHowMany(Data *data)
     // - envoyer les résultats au client
     //END TODO
     int ret;
-    int answer;
-    answer = CM_ANSWER_HOW_MANY_OK;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse how many");
-    //3 et 5 : exemples pour tester la communication entre client et master, sans les workers.
-    answer = 5;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture quantite 1");
-    answer = 3;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture quantite 2");
+    int answer = CM_ANSWER_HOW_MANY_OK;
+    if (data->allWorkersToMaster == -1){        //Ensemble vide
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ack how many");
+        answer = 0;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture element how many");
+    }
+    else{                                       //Ensemble non vide
+        int orderWorker = MW_ORDER_HOW_MANY;    //Envoi de l'ordre
+        int ackWorker, elts, dist_elts;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre how many");
+
+        ret = read(data->workerToMaster, &ackWorker, sizeof(int));      //reception
+        myassert(ret == sizeof(int), "erreur reception ack how many");
+
+        ret = read(data->workerToMaster, &elts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur reception elts how many");
+        ret = read(data->workerToMaster, &dist_elts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur reception dist_elts how many");
+
+        ret = write(data->masterToClient, &answer, sizeof(int));        //envoi au client
+        myassert(ret == sizeof(int), "erreur ecriture ack how many");
+        ret = write(data->masterToClient, &elts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture elts how many");
+        ret = write(data->masterToClient, &dist_elts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture dist_elts how many");
+    }
 }
 
 
