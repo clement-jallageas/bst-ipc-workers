@@ -106,6 +106,12 @@ void orderStop(Data *data)
     //END TODO
     int ret;
     int answer = CM_ANSWER_STOP_OK;
+    if (data->allWorkersToMaster != -1){        //Si des workers existent
+        int orderWorker = MW_ORDER_STOP;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur envoi ordre stop au worker");
+        wait(NULL);
+    }
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse stop");
 }
