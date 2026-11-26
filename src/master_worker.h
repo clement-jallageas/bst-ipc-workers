@@ -38,6 +38,5 @@
 // . communications
 // . lancement d'un worker
 //END TODO
-void creation_fils(Data *data);
 
 #endif

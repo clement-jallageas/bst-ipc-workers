@@ -298,6 +298,7 @@ void creation_fils(Data *data){
         argv[5] = NULL;
 
         execv(argv[0], argv);
+        myassert(false, "Erreur execv");
     }
     else                                // on est dans le père
     {
