@@ -437,6 +437,9 @@ void receiveData(Data *data){
     myassert(ret == sizeof(int), "Erreur lecture : order");
 }
 
+/************************************************************************
+ * Fermeture des tubes de communication avec le Client
+ ************************************************************************/
 void close_loop(Data *data){
     int ret;
     ret = close(data->clientToMaster);
@@ -445,6 +448,9 @@ void close_loop(Data *data){
     myassert(ret == 0, "Erreur fermeture tube");
 }
 
+/************************************************************************
+ * Attente de la fin d'un client (synchronisation avec un semaphore)
+ ************************************************************************/
 void attendre_finClient(Data data){
     int ret;
     struct sembuf operation;
