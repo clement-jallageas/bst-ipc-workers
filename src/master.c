@@ -568,6 +568,15 @@ void destruction_main(Data data){
 
     ret = semctl(data.mutexClientSC_id, -1, IPC_RMID);
     myassert(ret != -1, "Erreur suppression mutex");
+
+    if (data.allWorkersToMaster != -1){
+        ret = close(data.workerToMaster);
+        myassert(ret != -1, "Fermeture tube worker to master");
+        ret = close(data.masterToWorker);
+        myassert(ret != -1, "Fermeture tube master to worker");
+        ret = close(data.allWorkersToMaster);
+        myassert(ret != -1, "Fermeture tube workers to master");
+    }
 }
 
 
