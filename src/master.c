@@ -250,6 +250,71 @@ void orderSum(Data *data)
  * insertion d'un élément
  ************************************************************************/
 
+ //Crée un fils avec un fork, puis fais un exec sur worker, en lui donnant les données et file descriptors dont il a besoin.
+void creation_fils(Data *data){
+    int ret;
+    int pereToFils[2];
+    int filsToPere[2];
+    int allWorkersToMaster[2];
+    pid_t retFork;
+
+    ret = pipe(pereToFils);             //Creation des tubes anonymes pere - fils
+    assert(ret == 0);
+    ret = pipe(filsToPere);
+    assert(ret == 0);
+
+    ret = pipe(allWorkersToMaster);     //Creation des tubes anonymes workers -> master
+    assert(ret == 0);
+
+    retFork = fork();                   //On duplique le processus
+    assert(retFork != -1);
+
+    if (retFork == 0)                   // on est dans le fils
+    {
+        ret = close(pereToFils[1]);           // On ferme les extrémités des tubes inutiles (0 = lecture, 1 = ecriture)
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(filsToPere[0]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(allWorkersToMaster[0]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+                                        //On crée le fils (worker) en lui donnant les bonnes données
+        char value[1000];
+        char fatherToWorker[1000];
+        char workerToFather[1000];
+        char workersToMaster[1000];
+
+        char *argv[6];
+
+        sprintf(value, "%f", data->elt);
+        sprintf(fatherToWorker, "%d", pereToFils[0]);
+        sprintf(workerToFather, "%d", filsToPere[1]);
+        sprintf(workersToMaster, "%d", allWorkersToMaster[1]);
+
+        argv[0] = "worker";
+        argv[1] = value;
+        argv[2] = fatherToWorker;
+        argv[3] = workerToFather;
+        argv[4] = workersToMaster;
+        argv[5] = NULL;
+
+        execv(argv[0], argv);
+        myassert(false, "Erreur execv");
+    }
+    else                                // on est dans le père
+    {
+        ret = close(pereToFils[0]);           // On ferme les extrémités des tubes inutiles (0 = lecture, 1 = ecriture)
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(filsToPere[1]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(allWorkersToMaster[1]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+                                        //On met à jour data
+        data->masterToWorker = pereToFils[1];
+        data->workerToMaster = filsToPere[0];
+        data->allWorkersToMaster = allWorkersToMaster[0];
+    }
+}
+
 //TODO voir si une fonction annexe commune à orderInsert et orderInsertMany est justifiée
 
 void orderInsert(Data *data)
@@ -268,13 +333,31 @@ void orderInsert(Data *data)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
     int ret;
-    int answer;
+    int answer, answerWorker;
+    //On recoit l'élément à insérer
     ret = read(data->clientToMaster, &(data->elt), sizeof(float));
     myassert(ret == sizeof(float), "Erreur lecture : elt");
 
-    answer = CM_ANSWER_INSERT_OK;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    if (data->masterToWorker == -1)         //Cas ensemble vide
+        creation_fils(data);
+    else {                                  //Envoi ordre insertion au premier worker
+        int ordreWorker = MW_ORDER_INSERT;
+        ret = write(data->masterToWorker, &ordreWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre insert");
+        ret = write(data->masterToWorker, &(data->elt), sizeof(float));
+        myassert(ret == sizeof(float), "erreur ecriture element à inserer");
+    }
+    //Reponse du worker
+    ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
+    myassert(ret == sizeof(int), "erreur reception ack creation worker");
+    //Envoi accusé de reception au client
+    if(answerWorker == MW_ANSWER_INSERT){   //Insertion OK
+        answer = CM_ANSWER_INSERT_OK;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    }
+    else                                    //Insertion KO
+        myassert(false, "Erreur ack insertion");
 }
 
 
@@ -354,6 +437,9 @@ void receiveData(Data *data){
     myassert(ret == sizeof(int), "Erreur lecture : order");
 }
 
+/************************************************************************
+ * Fermeture des tubes de communication avec le Client
+ ************************************************************************/
 void close_loop(Data *data){
     int ret;
     ret = close(data->clientToMaster);
@@ -362,6 +448,9 @@ void close_loop(Data *data){
     myassert(ret == 0, "Erreur fermeture tube");
 }
 
+/************************************************************************
+ * Attente de la fin d'un client (synchronisation avec un semaphore)
+ ************************************************************************/
 void attendre_finClient(Data data){
     int ret;
     struct sembuf operation;
@@ -479,6 +568,15 @@ void destruction_main(Data data){
 
     ret = semctl(data.mutexClientSC_id, -1, IPC_RMID);
     myassert(ret != -1, "Erreur suppression mutex");
+
+    if (data.allWorkersToMaster != -1){
+        ret = close(data.workerToMaster);
+        myassert(ret != -1, "Fermeture tube worker to master");
+        ret = close(data.masterToWorker);
+        myassert(ret != -1, "Fermeture tube master to worker");
+        ret = close(data.allWorkersToMaster);
+        myassert(ret != -1, "Fermeture tube workers to master");
+    }
 }
 
 

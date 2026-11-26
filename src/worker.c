@@ -298,9 +298,12 @@ static void printAction(Data *data)
     myassert(ret == sizeof(int), "erreur ecriture reponse print");
 }
 
+/************************************************************************
+ * Reception de l'ordre envoyé par le père
+ ************************************************************************/
 void receiveOrder(Data *data){
     int ret;
-    ret = read(data->clientToMaster, &(data->order), sizeof(int));
+    ret = read(data->fatherToWorker, &(data->order), sizeof(int));
     myassert(ret == sizeof(int), "Erreur lecture : order");
 }
 
@@ -354,10 +357,10 @@ void loop(Data *data)
 }
 
 
-/************************************************************************
- * Programme principal
- ************************************************************************/
 
+/************************************************************************
+ * Ouverture des tubes nécessaires pour le main
+ ************************************************************************/
 void main_openPipes(Data* data){
     int ret;
 
@@ -375,29 +378,35 @@ void main_openPipes(Data* data){
     myassert(data->fatherToWorker != -1, "Erreur ouverture tube");
 }
 
+/************************************************************************
+ * Fermeture des tubes (à la fin du main)
+ ************************************************************************/
 void main_closePipes(Data* data){
     int ret;
-    ret = close(data->fatherToWorker)
-    myassert(close == 0, "Erreur close pipe");
-    ret = close(data->workerToFather)
-    myassert(close == 0, "Erreur close pipe");
-    ret = close(data->workersToMaster)
-    myassert(close == 0, "Erreur close pipe");
+    ret = close(data->fatherToWorker);
+    myassert(ret == 0, "Erreur close pipe");
+    ret = close(data->workerToFather);
+    myassert(ret == 0, "Erreur close pipe");
+    ret = close(data->workersToMaster);
+    myassert(ret == 0, "Erreur close pipe");
 
     if (data->workerToLeftSon != -1){
-        ret = close(data->workerToLeftSon)
-        myassert(close == 0, "Erreur close pipe");
-        ret = close(data->leftSonToWorker)
-        myassert(close == 0, "Erreur close pipe");
+        ret = close(data->workerToLeftSon);
+        myassert(ret == 0, "Erreur close pipe");
+        ret = close(data->leftSonToWorker);
+        myassert(ret == 0, "Erreur close pipe");
     }
     if (data->workerToRightSon != -1){
-        ret = close(data->workerToRightSon)
-        myassert(close == 0, "Erreur close pipe");
-        ret = close(data->rightSonToWorker)
-        myassert(close == 0, "Erreur close pipe");
+        ret = close(data->workerToRightSon);
+        myassert(ret == 0, "Erreur close pipe");
+        ret = close(data->rightSonToWorker);
+        myassert(ret == 0, "Erreur close pipe");
     }
 }
 
+/************************************************************************
+ * Programme principal
+ ************************************************************************/
 int main(int argc, char * argv[])
 {
     Data data;
