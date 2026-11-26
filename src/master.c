@@ -202,7 +202,7 @@ void orderMinimum(Data *data)
         ret = write(data->masterToWorker, &orderWorker, sizeof(int));
         myassert(ret == sizeof(int), "erreur ecriture ordre minimum");
 
-        ret = read(data->workerToMaster, &ackWorker, sizeof(int));      //reception
+        ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack minimum");
         if (ackWorker == MW_ANSWER_MINIMUM){
             ret = read(data->workerToMaster, &(data->min), sizeof(float));
