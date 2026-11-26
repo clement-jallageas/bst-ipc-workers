@@ -268,13 +268,31 @@ void orderInsert(Data *data)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
     int ret;
-    int answer;
+    int answer, answerWorker;
+    //On recoit l'élément à insérer
     ret = read(data->clientToMaster, &(data->elt), sizeof(float));
     myassert(ret == sizeof(float), "Erreur lecture : elt");
 
-    answer = CM_ANSWER_INSERT_OK;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    if (data->masterToWorker == -1)         //Cas ensemble vide
+        creation_fils(data);
+    else {                                  //Envoi ordre insertion au premier worker
+        int ordreWorker = MW_ORDER_INSERT;
+        ret = write(data->masterToWorker, &ordreWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre insert");
+        ret = write(data->masterToWorker, &(data->elt), sizeof(float));
+        myassert(ret == sizeof(float), "erreur ecriture element à inserer");
+    }
+    //Reponse du worker
+    ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
+    myassert(ret == sizeof(int), "erreur reception ack creation worker");
+    //Envoi accusé de reception au client
+    if(answerWorker == MW_ANSWER_INSERT){   //Insertion OK
+        answer = CM_ANSWER_INSERT_OK;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    }
+    else                                    //Insertion KO
+        myassert(false, "Erreur ack insertion");
 }
 
 
