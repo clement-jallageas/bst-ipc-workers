@@ -170,7 +170,6 @@ void orderHowMany(Data *data)
     }
 }
 
-
 /************************************************************************
  * quel est la minimum de l'ensemble
  ************************************************************************/
@@ -205,7 +204,7 @@ void orderMinimum(Data *data)
         ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack minimum");
         if (ackWorker == MW_ANSWER_MINIMUM){
-            ret = read(data->workerToMaster, &(data->min), sizeof(float));
+            ret = read(data->allWorkersToMaster, &(data->min), sizeof(float));
             myassert(ret == sizeof(float), "erreur reception minimum");
 
             answer = CM_ANSWER_MINIMUM_OK;
@@ -215,7 +214,6 @@ void orderMinimum(Data *data)
             myassert(ret == sizeof(float), "erreur ecriture minimum");
         }
         else myassert(false, "Erreur reception ack minimum");
-
     }
 }
 
@@ -232,9 +230,31 @@ void orderMaximum(Data *data)
     //END TODO
     int ret;
     int answer;
-    answer = CM_ANSWER_MAXIMUM_EMPTY;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse maximum empty");
+    if (data->allWorkersToMaster == -1){        //Ensemble vide
+        answer = CM_ANSWER_MAXIMUM_EMPTY;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse maximum empty");
+    }
+    else{
+        int orderWorker = MW_ORDER_MAXIMUM;    //Envoi de l'ordre
+        int ackWorker;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre maximum");
+
+        ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
+        myassert(ret == sizeof(int), "erreur reception ack maximum");
+        if (ackWorker == MW_ANSWER_MAXIMUM){
+            ret = read(data->allWorkersToMaster, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "erreur reception maximum");
+
+            answer = CM_ANSWER_MAXIMUM_OK;
+            ret = write(data->masterToClient, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture reponse maximum ok");
+            ret = write(data->masterToClient, &(data->max), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture maximum");
+        }
+        else myassert(false, "Erreur reception ack maximum");
+    }
 }
 
 
