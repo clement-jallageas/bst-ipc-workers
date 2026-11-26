@@ -141,6 +141,8 @@ void orderHowMany(Data *data)
         answer = 0;
         ret = write(data->masterToClient, &answer, sizeof(int));
         myassert(ret == sizeof(int), "erreur ecriture element how many");
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture element how many");
     }
     else{                                       //Ensemble non vide
         int orderWorker = MW_ORDER_HOW_MANY;    //Envoi de l'ordre
@@ -150,18 +152,21 @@ void orderHowMany(Data *data)
 
         ret = read(data->workerToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack how many");
+        if (ackWorker == MW_ANSWER_HOW_MANY){ 
+            ret = read(data->workerToMaster, &elts, sizeof(int));
+            myassert(ret == sizeof(int), "erreur reception elts how many");
+            ret = read(data->workerToMaster, &dist_elts, sizeof(int));
+            myassert(ret == sizeof(int), "erreur reception dist_elts how many");
 
-        ret = read(data->workerToMaster, &elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur reception elts how many");
-        ret = read(data->workerToMaster, &dist_elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur reception dist_elts how many");
-
-        ret = write(data->masterToClient, &answer, sizeof(int));        //envoi au client
-        myassert(ret == sizeof(int), "erreur ecriture ack how many");
-        ret = write(data->masterToClient, &elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture elts how many");
-        ret = write(data->masterToClient, &dist_elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture dist_elts how many");
+            ret = write(data->masterToClient, &answer, sizeof(int));        //envoi au client
+            myassert(ret == sizeof(int), "erreur ecriture ack how many");
+            ret = write(data->masterToClient, &elts, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture elts how many");
+            ret = write(data->masterToClient, &dist_elts, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture dist_elts how many");
+        }
+        else
+            myassert(false, "Erreur reception ack how many");
     }
 }
 
@@ -186,11 +191,33 @@ void orderMinimum(Data *data)
     //END TODO
     int ret;
     int answer;
-    answer = CM_ANSWER_MINIMUM_EMPTY;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse minimum empty");
-}
+    if (data->allWorkersToMaster == -1){        //Ensemble vide
+        answer = CM_ANSWER_MINIMUM_EMPTY;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse minimum empty");
+    }
+    else{
+        int orderWorker = MW_ORDER_MINIMUM;    //Envoi de l'ordre
+        int ackWorker;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre minimum");
 
+        ret = read(data->workerToMaster, &ackWorker, sizeof(int));      //reception
+        myassert(ret == sizeof(int), "erreur reception ack minimum");
+        if (ackWorker == MW_ANSWER_MINIMUM){
+            ret = read(data->workerToMaster, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "erreur reception minimum");
+
+            answer = CM_ANSWER_MINIMUM_OK;
+            ret = write(data->masterToClient, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture reponse minimum ok");
+            ret = write(data->masterToClient, &(data->min), sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture minimum");
+        }
+        else myassert(false, "Erreur reception ack minimum");
+
+    }
+}
 
 /************************************************************************
  * quel est la maximum de l'ensemble
