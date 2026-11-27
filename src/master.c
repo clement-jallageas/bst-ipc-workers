@@ -204,13 +204,14 @@ void orderMinimum(Data *data)
         ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack minimum");
         if (ackWorker == MW_ANSWER_MINIMUM){
-            ret = read(data->allWorkersToMaster, &(data->min), sizeof(float));
+            int min;
+            ret = read(data->allWorkersToMaster, &min, sizeof(float));
             myassert(ret == sizeof(float), "erreur reception minimum");
 
             answer = CM_ANSWER_MINIMUM_OK;
             ret = write(data->masterToClient, &answer, sizeof(int));
             myassert(ret == sizeof(int), "erreur ecriture reponse minimum ok");
-            ret = write(data->masterToClient, &(data->min), sizeof(float));
+            ret = write(data->masterToClient, &min, sizeof(float));
             myassert(ret == sizeof(float), "erreur ecriture minimum");
         }
         else myassert(false, "Erreur reception ack minimum");
