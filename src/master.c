@@ -245,13 +245,14 @@ void orderMaximum(Data *data)
         ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack maximum");
         if (ackWorker == MW_ANSWER_MAXIMUM){
-            ret = read(data->allWorkersToMaster, &(data->max), sizeof(float));
+            int max;
+            ret = read(data->allWorkersToMaster, &max, sizeof(float));
             myassert(ret == sizeof(float), "erreur reception maximum");
 
             answer = CM_ANSWER_MAXIMUM_OK;
             ret = write(data->masterToClient, &answer, sizeof(int));
             myassert(ret == sizeof(int), "erreur ecriture reponse maximum ok");
-            ret = write(data->masterToClient, &(data->max), sizeof(float));
+            ret = write(data->masterToClient, &max, sizeof(float));
             myassert(ret == sizeof(float), "erreur ecriture maximum");
         }
         else myassert(false, "Erreur reception ack maximum");
