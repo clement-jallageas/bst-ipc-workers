@@ -409,6 +409,29 @@ void creation_fils(Data *data){
     }
 }
 
+void envoiInsertWorker(Data *data){
+    int ordreWorker = MW_ORDER_INSERT;
+    int ret;
+    ret = write(data->masterToWorker, &ordreWorker, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture ordre insert");
+    ret = write(data->masterToWorker, &(data->elt), sizeof(float));
+    myassert(ret == sizeof(float), "erreur ecriture element à inserer");
+}
+
+void insertReceiveAndSendAnswer(Data *data){
+    int ret, answer, answerWorker;
+    ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
+    myassert(ret == sizeof(int), "erreur reception ack creation worker");
+    //Envoi accusé de reception au client
+    if(answerWorker == MW_ANSWER_INSERT){   //Insertion OK
+        answer = CM_ANSWER_INSERT_OK;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    }
+    else                                    //Insertion KO
+        myassert(false, "Erreur ack insertion");
+}
+
 //TODO voir si une fonction annexe commune à orderInsert et orderInsertMany est justifiée
 
 void orderInsert(Data *data)
@@ -435,23 +458,10 @@ void orderInsert(Data *data)
     if (data->masterToWorker == -1)         //Cas ensemble vide
         creation_fils(data);
     else {                                  //Envoi ordre insertion au premier worker
-        int ordreWorker = MW_ORDER_INSERT;
-        ret = write(data->masterToWorker, &ordreWorker, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture ordre insert");
-        ret = write(data->masterToWorker, &(data->elt), sizeof(float));
-        myassert(ret == sizeof(float), "erreur ecriture element à inserer");
+        envoiInsertWorker(data);
     }
     //Reponse du worker
-    ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
-    myassert(ret == sizeof(int), "erreur reception ack creation worker");
-    //Envoi accusé de reception au client
-    if(answerWorker == MW_ANSWER_INSERT){   //Insertion OK
-        answer = CM_ANSWER_INSERT_OK;
-        ret = write(data->masterToClient, &answer, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
-    }
-    else                                    //Insertion KO
-        myassert(false, "Erreur ack insertion");
+    insertReceiveAndSendAnswer(data);
 }
 
 
