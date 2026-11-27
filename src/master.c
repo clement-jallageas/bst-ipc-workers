@@ -309,14 +309,35 @@ void orderSum(Data *data)
     // - envoyer le résultat au client
     //END TODO
     int ret;
-    int answer;
-    answer = CM_ANSWER_SUM_OK;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse sum ok");
+    int answer = CM_ANSWER_SUM_OK;
+    if (data->allWorkersToMaster == -1){            //Cas ensemble vide
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse sum ok");
 
-    answer = 0;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture somme = 0");
+        answer = 0;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture somme = 0");
+    }
+    else{
+        int orderWorker = MW_ORDER_SUM;
+        int ackWorker, sum;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre sum");
+
+        ret = read(data->workerToMaster, &ackWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture ackWorker sum");
+        ret = read(data->workerToMaster, &sum, sizeof(float));
+        myassert(ret == sizeof(float), "erreur lecture resultat sum");
+
+        if (ackWorker == MW_ANSWER_SUM){
+            ret = write(data->masterToClient, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture ack sum");
+            ret = write(data->masterToClient, &sum, sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture resultat sum");
+        }
+        else myassert(false, "Erreur reception ack sum");
+
+    }
 }
 
 /************************************************************************
