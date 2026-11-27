@@ -287,9 +287,45 @@ void orderExist(Data *data)
     int answer;
     ret = read(data->clientToMaster, &(data->elt), sizeof(float));
     myassert(ret == sizeof(float), "Erreur lecture : elt");
-    answer = CM_ANSWER_EXIST_NO;
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse exist no");
+    if (data->allWorkersToMaster == -1){        //Ensemble vide
+        answer = CM_ANSWER_EXIST_NO;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ack exist");
+    }
+    else{
+        int orderWorker = MW_ORDER_EXIST;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre exist au worker");
+
+        ret = write(data->masterToWorker, &(data->elt), sizeof(float));
+        myassert(ret == sizeof(float), "erreur ecriture element a tester au worker");
+
+        int ackWorker;
+        ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur reception ack exist du worker");
+
+        if (ackWorker == MW_ANSWER_EXIST_NO) 
+        {
+            answer = CM_ANSWER_EXIST_NO;
+            ret = write(data->masterToClient, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture reponse exist no");
+        } 
+        else if (ackWorker == MW_ANSWER_EXIST_YES)
+        {
+            int nbOccurrences;
+            ret = read(data->allWorkersToMaster, &nbOccurrences, sizeof(int));
+            myassert(ret == sizeof(int), "erreur reception nb occurrences exist");
+
+            answer = CM_ANSWER_EXIST_YES;
+            ret = write(data->masterToClient, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture reponse exist yes");
+
+            ret = write(data->masterToClient, &nbOccurrences, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture nb occurrences au client");
+        }
+        else
+            myassert(false, "erreur reception ack exist");
+    }
 }
 
 /************************************************************************
