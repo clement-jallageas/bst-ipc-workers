@@ -234,46 +234,14 @@ void orderExist(Data *data)
     //             . envoyer l'accusé de réception au client (cf. client_master.h)
     //             . envoyer le résultat au client
     //END TODO
-    /*
-    int ret;
-    int answer = CM_ANSWER_HOW_MANY_OK;
-    if (data->allWorkersToMaster == -1){        //Ensemble vide
-        ret = write(data->masterToClient, &answer, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture ack how many");
-        answer = 0;
-        ret = write(data->masterToClient, &answer, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture element how many");
-    }
-    else{                                       //Ensemble non vide
-        int orderWorker = MW_ORDER_HOW_MANY;    //Envoi de l'ordre
-        int ackWorker, elts, dist_elts;
-        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture ordre how many");
-
-        ret = read(data->workerToMaster, &ackWorker, sizeof(int));      //reception
-        myassert(ret == sizeof(int), "erreur reception ack how many");
-
-        ret = read(data->workerToMaster, &elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur reception elts how many");
-        ret = read(data->workerToMaster, &dist_elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur reception dist_elts how many");
-
-        ret = write(data->masterToClient, &answer, sizeof(int));        //envoi au client
-        myassert(ret == sizeof(int), "erreur ecriture ack how many");
-        ret = write(data->masterToClient, &elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture elts how many");
-        ret = write(data->masterToClient, &dist_elts, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture dist_elts how many");
-    }
-    */
     int ret;
     int answer;
     ret = read(data->clientToMaster, &(data->elt), sizeof(float));
     myassert(ret == sizeof(float), "Erreur lecture : elt");
-    answer = CM_ANSWER_EXIST_NO;
     if (data->allWorkersToMaster == -1){        //Ensemble vide
+        answer = CM_ANSWER_EXIST_NO;
         ret = write(data->masterToClient, &answer, sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecriture ack existt");
+        myassert(ret == sizeof(int), "erreur ecriture ack exist");
     }
     else{
         int orderWorker = MW_ORDER_EXIST;
@@ -293,10 +261,10 @@ void orderExist(Data *data)
             ret = write(data->masterToClient, &answer, sizeof(int));
             myassert(ret == sizeof(int), "erreur ecriture reponse exist no");
         } 
-        else 
+        else if (ackWorker == MW_ANSWER_EXIST_YES)
         {
             int nbOccurrences;
-            ret = read(data->workerToMaster, &nbOccurrences, sizeof(int));
+            ret = read(data->allWorkersToMaster, &nbOccurrences, sizeof(int));
             myassert(ret == sizeof(int), "erreur reception nb occurrences exist");
 
             answer = CM_ANSWER_EXIST_YES;
@@ -306,9 +274,9 @@ void orderExist(Data *data)
             ret = write(data->masterToClient, &nbOccurrences, sizeof(int));
             myassert(ret == sizeof(int), "erreur ecriture nb occurrences au client");
         }
+        else
+            myassert(false, "erreur reception ack exist");
     }
-    ret = write(data->masterToClient, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse exist no");
 }
 
 /************************************************************************
