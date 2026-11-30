@@ -318,6 +318,17 @@ void launchThreads(const Data *data)
 /************************************************************************
  * Partie communication avec le master
  ************************************************************************/
+
+static void sendTab(Data* data){
+    int ret;
+    float *tab = ut_generateTab(data->nb, data->min, data->max, 2);
+    ret = write(data->clientToMaster, &(data->nb), sizeof(int));
+    myassert(ret == sizeof(int), "Erreur envoi nb");
+    ret = write(data->clientToMaster, tab, data->nb * sizeof(float));
+    myassert(ret == data->nb * sizeof(float), "Erreur envoi tab");
+    free(tab);
+}
+
 // envoi des données au master
 void sendData(const Data *data)
 {
@@ -344,12 +355,7 @@ void sendData(const Data *data)
             myassert(ret == sizeof(float), "erreur ecriture : elt");
             break;
         case CM_ORDER_INSERT_MANY:
-            ret = write(data->clientToMaster, &(data->nb), sizeof(int));
-            myassert(ret == sizeof(int), "erreur ecriture : nb");
-            ret = write(data->clientToMaster, &(data->min), sizeof(float));
-            myassert(ret == sizeof(float), "erreur ecriture : min");
-            ret = write(data->clientToMaster, &(data->max), sizeof(float));
-            myassert(ret == sizeof(float), "erreur ecriture : max");
+            sendTab(data);
             break;
         default:
             myassert(false, "erreur switch case");
