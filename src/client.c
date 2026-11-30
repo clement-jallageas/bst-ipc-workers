@@ -231,6 +231,8 @@ static void *workThread(void *arg){
     pthread_mutex_lock(data->mutex);
     *(data->result) += count;
     pthread_mutex_unlock(data->mutex);
+
+    return NULL;
 }
 
 void launchThreads(const Data *data)
@@ -248,7 +250,7 @@ void launchThreads(const Data *data)
 
     //TODO lancement des threads
     int nbEltSearch = data->nb / data->nbThreads;
-    int remainer = data->nb % data->nbThreads;
+    int remainder = data->nb % data->nbThreads;
 
     int currentMin, currentMax;
     currentMin = 0; 
@@ -267,7 +269,7 @@ void launchThreads(const Data *data)
         threadDatas[i].mutex = &mutex;
 
         //on créé le thread en lui donnant sa fonction puis ses arguments
-        int ret = pthread_creat(&threads[i], NULL, workThread, &threadDatas[i]);
+        int ret = pthread_create(&threads[i], NULL, workThread, &threadDatas[i]);
         myassert(ret == 0, "erreru creation thread");
 
         currentMin = currentMax;
