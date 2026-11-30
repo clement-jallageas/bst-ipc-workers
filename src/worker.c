@@ -363,6 +363,7 @@ void loop(Data *data)
  ************************************************************************/
 void send_created(Data* data){
     int ret;
+    int answer = MW_ANSWER_INSERT;
     //Envoi accusé de réception d'insertion
     ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse creation");
