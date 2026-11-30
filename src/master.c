@@ -389,15 +389,15 @@ void creation_fils(Data *data){
     pid_t retFork;
 
     ret = pipe(pereToFils);             //Creation des tubes anonymes pere - fils
-    assert(ret == 0);
+    myassert(ret == 0, "erreur pipe pereToFils");
     ret = pipe(filsToPere);
-    assert(ret == 0);
+    myassert(ret == 0, "erreur pipe filstoPere");
 
     ret = pipe(allWorkersToMaster);     //Creation des tubes anonymes workers -> master
-    assert(ret == 0);
+    myassert(ret == 0, "erreur pipe allWorkersToMaster");
 
     retFork = fork();                   //On duplique le processus
-    assert(retFork != -1);
+    myassert(retFork != -1, "erreur fork fils");
 
     if (retFork == 0)                   // on est dans le fils
     {
@@ -486,7 +486,7 @@ void orderInsert(Data *data)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
     int ret;
-    int answer, answerWorker;
+    //int answer, answerWorker;
     //On recoit l'élément à insérer
     ret = read(data->clientToMaster, &(data->elt), sizeof(float));
     myassert(ret == sizeof(float), "Erreur lecture : elt");
