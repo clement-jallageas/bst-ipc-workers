@@ -574,6 +574,19 @@ void orderPrint(Data *data)
     //END TODO
     int ret;
     int answer;
+
+    if(data->allWorkersToMaster == -1)
+        printf("Aucun élément.\n");
+    else{
+        int orderWorker = MW_ORDER_PRINT;
+        int ackWorker;
+        ret = write(data->masterToWorker, &orderWorker, sizeof(int));
+        myassert(ret == sizeof(int), "Erreur envoie orderWorker print");
+
+        ret = read(data->workerToMaster, &ackWorker, sizeof(int));
+        myassert(ret == sizeof(int), "Erreur reception ackWorker print");
+        myassert(ackWorker == MW_ANSWER_PRINT, "Erreur reception ackWorker print (valeur)");
+    }
     answer = CM_ANSWER_PRINT_OK;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse print ok");
