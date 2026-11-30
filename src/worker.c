@@ -318,7 +318,7 @@ static void printAction(Data *data)
     //END TODO
     int ret;
     int answer = MW_ANSWER_PRINT;
-    printf("print caca boudin elt = %f, card = %d", data->value, data->card);
+    printf("print caca boudin elt = %f, card = %d\n", data->value, data->card);
 
     ret = write(data->workerToFather, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse print");
