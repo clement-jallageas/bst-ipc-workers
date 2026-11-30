@@ -458,7 +458,7 @@ void envoiInsertWorker(Data *data){
 void insertReceiveAndSendAnswer(Data *data){
     int ret, answer, answerWorker;
     ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
-    myassert(ret == sizeof(int), "erreur reception ack creation worker");
+    myassert(ret == sizeof(int), "erreur reception ack insert worker");
     //Envoi accusé de reception au client
     if(answerWorker == MW_ANSWER_INSERT){   //Insertion OK
         answer = CM_ANSWER_INSERT_OK;
@@ -497,8 +497,19 @@ void orderInsert(Data *data)
     else {                                  //Envoi ordre insertion au premier worker
         envoiInsertWorker(data);
     }
+
+    int answer, answerWorker;
     //Reponse du worker
-    insertReceiveAndSendAnswer(data);
+    ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
+    myassert(ret == sizeof(int), "erreur reception ack creation worker");
+    //Envoi accusé de reception au client
+    if(answerWorker == MW_ANSWER_INSERT){   //Insertion OK
+        answer = CM_ANSWER_INSERT_OK;
+        ret = write(data->masterToClient, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse insert ok");
+    }
+    else                                    //Insertion KO
+        myassert(false, "Erreur ack insertion");
 }
 
 
@@ -517,14 +528,29 @@ void orderInsertMany(Data *data)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
     int ret;
-    int answer;
-    ret = read(data->clientToMaster, &(data->nb), sizeof(int));
+    int answer, answerWorker;
+    int nb;
+    float * tab;
+    
+    ret = read(data->clientToMaster, &nb, sizeof(int));
     myassert(ret == sizeof(int), "Erreur lecture : nb");
-    ret = read(data->clientToMaster, &(data->min), sizeof(float));
-    myassert(ret == sizeof(float), "Erreur lecture : min");
-    ret = read(data->clientToMaster, &(data->max), sizeof(float));
-    myassert(ret == sizeof(float), "Erreur lecture : max");
+    tab = malloc(nb * sizeof(float));
+    ret = read(data->clientToMaster, tab, nb * sizeof(float));
+    myassert(ret == nb * sizeof(float), "Erreur lecture : tab");
 
+    for (int i = 0; i < nb; i++){
+        data->elt = tab[i];
+        if (data->masterToWorker == -1)         //Cas ensemble vide
+            creation_fils(data);
+        else {                                  //Envoi ordre insertion au premier worker
+            envoiInsertWorker(data);
+        }
+        ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
+        myassert(ret == sizeof(int), "erreur reception ack insert worker (insertMany)");
+        myassert(answerWorker == MW_ANSWER_INSERT, "erreur reception ack insert worker (insertMany)");
+    }
+    free(tab);
+    //Envoi accusé de reception au client
     answer = CM_ANSWER_INSERT_MANY_OK;
     ret = write(data->masterToClient, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse insert many ok");
