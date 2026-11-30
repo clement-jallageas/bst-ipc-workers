@@ -283,9 +283,15 @@ static void insertAction(Data *data)
     //       . note : c'est un des descendants qui enverra l'accusé de réception au master
     //END TODO
     int ret;
+    float elt;
     int answer = MW_ANSWER_INSERT;
     ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse insert");
+    ret = read(data->fatherToWorker, &elt, sizeof(float));
+    myassert(ret == sizeof(int), "erreur lecture element insert");
+    if (data->value == elt){
+        data->card++;
+    }
 }
 
 
