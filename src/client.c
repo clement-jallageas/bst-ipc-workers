@@ -319,13 +319,13 @@ void launchThreads(const Data *data)
  * Partie communication avec le master
  ************************************************************************/
 
-static void sendTab(Data* data){
+static void sendTab(const Data* data){
     int ret;
     float *tab = ut_generateTab(data->nb, data->min, data->max, 2);
     ret = write(data->clientToMaster, &(data->nb), sizeof(int));
     myassert(ret == sizeof(int), "Erreur envoi nb");
     ret = write(data->clientToMaster, tab, data->nb * sizeof(float));
-    myassert(ret == data->nb * sizeof(float), "Erreur envoi tab");
+    myassert(ret == data->nb * (int)sizeof(float), "Erreur envoi tab");
     free(tab);
 }
 

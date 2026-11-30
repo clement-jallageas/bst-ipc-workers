@@ -536,7 +536,7 @@ void orderInsertMany(Data *data)
     myassert(ret == sizeof(int), "Erreur lecture : nb");
     tab = malloc(nb * sizeof(float));
     ret = read(data->clientToMaster, tab, nb * sizeof(float));
-    myassert(ret == nb * sizeof(float), "Erreur lecture : tab");
+    myassert(ret == nb * (int)sizeof(float), "Erreur lecture : tab");
 
     for (int i = 0; i < nb; i++){
         data->elt = tab[i];

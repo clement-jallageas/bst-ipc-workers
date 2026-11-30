@@ -285,13 +285,16 @@ static void insertAction(Data *data)
     int ret;
     float elt;
     int answer = MW_ANSWER_INSERT;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse insert");
+
     ret = read(data->fatherToWorker, &elt, sizeof(float));
     myassert(ret == sizeof(int), "erreur lecture element insert");
+    
     if (data->value == elt){
         data->card++;
     }
+
+    ret = write(data->workersToMaster, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture reponse insert");
 }
 
 
@@ -315,9 +318,10 @@ static void printAction(Data *data)
     //END TODO
     int ret;
     int answer = MW_ANSWER_PRINT;
+    printf("print caca boudin elt = %f, card = %d", data->value, data->card);
+
     ret = write(data->workerToFather, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse print");
-    printf("print caca boudin elt = %f, card = %d", data->value, data->card);
 }
 
 /************************************************************************
