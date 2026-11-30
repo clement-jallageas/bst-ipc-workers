@@ -372,6 +372,7 @@ void receiveAnswer(const Data *data)
     int ret;
     int ack;
     int res;
+    int res2;
 
     ret = read(data->masterToClient, &ack, sizeof(int));
     myassert(ret == sizeof(int), "erreur lecture : ack");
@@ -383,7 +384,9 @@ void receiveAnswer(const Data *data)
         case CM_ANSWER_HOW_MANY_OK:
             ret = read(data->masterToClient, &res, sizeof(int));
             myassert(ret == sizeof(int), "erreur lecture : res");
-            printf("Il y a %d elements.\n", res);
+            ret = read(data->masterToClient, &res2, sizeof(int));
+            myassert(ret == sizeof(int), "erreur lecture : res2");
+            printf("Il y a %d elements (%d distincts).\n", res, res2);
             break;
         case CM_ANSWER_MINIMUM_OK:
             ret = read(data->masterToClient, &res, sizeof(int));
@@ -396,13 +399,15 @@ void receiveAnswer(const Data *data)
             printf("Le maximum est %d.\n", res);
             break;
         case CM_ANSWER_MINIMUM_EMPTY:
-            printf("L'ensemble est vide");
+            printf("L'ensemble est vide\n");
             break;
         case CM_ANSWER_MAXIMUM_EMPTY:
-            printf("L'ensemble est vide");
+            printf("L'ensemble est vide\n");
             break;
         case CM_ANSWER_EXIST_YES:
-            printf("L'element existe\n");
+            ret = read(data->masterToClient, &res, sizeof(int));
+            myassert(ret == sizeof(int), "erreur lecture : res");
+            printf("L'element existe : card = %d\n", res);
             break;
         case CM_ANSWER_EXIST_NO:
             printf("L'element n'existe pas\n");

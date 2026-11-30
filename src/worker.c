@@ -209,9 +209,21 @@ static void existAction(Data *data)
     //       . note : c'est un des descendants qui enverra le résultat au master
     //END TODO
     int ret;
+    float elt;
     int answer = MW_ANSWER_EXIST_NO;
+    
+    ret = read(data->fatherToWorker, &elt, sizeof(float));
+    myassert(ret == sizeof(float), "erreur reception elt exist");
+
+    if (elt == data->value)
+        answer = MW_ANSWER_EXIST_YES;
     ret = write(data->workersToMaster, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse exist");
+    if (answer == MW_ANSWER_EXIST_YES){
+        answer = data->card;
+        ret = write(data->workersToMaster, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse exist");
+    }
 }
 
 
