@@ -129,6 +129,9 @@ static void howManyAction(Data *data)
     answer = 1;
     ret = write(data->workerToFather, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture valeur how many");
+    //dist elts
+    ret = write(data->workerToFather, &answer, sizeof(int));
+    myassert(ret == sizeof(int), "erreur ecriture valeur how many");
 }
 
 

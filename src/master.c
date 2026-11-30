@@ -153,17 +153,23 @@ void orderHowMany(Data *data)
         ret = read(data->workerToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack how many");
         if (ackWorker == MW_ANSWER_HOW_MANY){ 
+            printf("0\n");
             ret = read(data->workerToMaster, &elts, sizeof(int));
             myassert(ret == sizeof(int), "erreur reception elts how many");
+            printf("1\n");
             ret = read(data->workerToMaster, &dist_elts, sizeof(int));
             myassert(ret == sizeof(int), "erreur reception dist_elts how many");
+            printf("2\n");
 
             ret = write(data->masterToClient, &answer, sizeof(int));        //envoi au client
             myassert(ret == sizeof(int), "erreur ecriture ack how many");
+            printf("3\n");
             ret = write(data->masterToClient, &elts, sizeof(int));
             myassert(ret == sizeof(int), "erreur ecriture elts how many");
+            printf("4\n");
             ret = write(data->masterToClient, &dist_elts, sizeof(int));
             myassert(ret == sizeof(int), "erreur ecriture dist_elts how many");
+            printf("5\n");
         }
         else
             myassert(false, "Erreur reception ack how many");
@@ -360,9 +366,9 @@ void orderSum(Data *data)
         ret = write(data->masterToWorker, &orderWorker, sizeof(int));
         myassert(ret == sizeof(int), "erreur ecriture ordre sum");
 
-        ret = read(data->workerToMaster, &ackWorker, sizeof(int));
+        ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));
         myassert(ret == sizeof(int), "erreur lecture ackWorker sum");
-        ret = read(data->workerToMaster, &sum, sizeof(float));
+        ret = read(data->allWorkersToMaster, &sum, sizeof(float));
         myassert(ret == sizeof(float), "erreur lecture resultat sum");
 
         if (ackWorker == MW_ANSWER_SUM){
