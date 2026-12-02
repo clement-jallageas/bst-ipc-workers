@@ -190,12 +190,18 @@ static void maximumAction(Data *data)
     // cf. explications pour le minimum
     //END TODO
     int ret;
-    int answer = MW_ANSWER_MAXIMUM;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse maximum");
-    answer = data->value;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture valeur maximum");
+    
+    if (data->workerToRightSon == -1){
+        int answer = MW_ANSWER_MAXIMUM;
+        ret = write(data->workersToMaster, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse maximum");
+        ret = write(data->workersToMaster, &(data->value), sizeof(float));
+        myassert(ret == sizeof(float), "erreur ecriture valeur maximum");
+    } 
+    else{
+        ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre maximum");
+    }
 }
 
 
