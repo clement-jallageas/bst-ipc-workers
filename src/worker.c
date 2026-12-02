@@ -163,12 +163,18 @@ static void minimumAction(Data *data)
     //       . note : c'est un des descendants qui enverra le résultat au master
     //END TODO
     int ret;
-    int answer = MW_ANSWER_MINIMUM;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse minimum");
-    answer = data->value;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture valeur minimum");
+
+    if (data->workerToLeftSon == -1){
+        int answer = MW_ANSWER_MINIMUM;
+        ret = write(data->workersToMaster, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse minimum");
+        ret = write(data->workersToMaster, &(data->value), sizeof(float));
+        myassert(ret == sizeof(float), "erreur ecriture valeur minimum");
+    } 
+    else{
+        ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre minimum");
+    }
 }
 
 
