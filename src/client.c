@@ -379,6 +379,7 @@ void receiveAnswer(const Data *data)
     int ack;
     int res;
     int res2;
+    float elt;
 
     ret = read(data->masterToClient, &ack, sizeof(int));
     myassert(ret == sizeof(int), "erreur lecture : ack");
@@ -395,14 +396,14 @@ void receiveAnswer(const Data *data)
             printf("Il y a %d elements (%d distincts).\n", res, res2);
             break;
         case CM_ANSWER_MINIMUM_OK:
-            ret = read(data->masterToClient, &res, sizeof(int));
-            myassert(ret == sizeof(int), "erreur lecture : res");
-            printf("Le minimum est %d.\n", res);
+            ret = read(data->masterToClient, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur lecture : elt");
+            printf("Le minimum est %f.\n", elt);
             break;
         case CM_ANSWER_MAXIMUM_OK:
-            ret = read(data->masterToClient, &res, sizeof(int));
-            myassert(ret == sizeof(int), "erreur lecture : res");
-            printf("Le maximum est %d.\n", res);
+            ret = read(data->masterToClient, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur lecture : elt");
+            printf("Le maximum est %f.\n", elt);
             break;
         case CM_ANSWER_MINIMUM_EMPTY:
             printf("L'ensemble est vide\n");
@@ -419,9 +420,9 @@ void receiveAnswer(const Data *data)
             printf("L'element n'existe pas\n");
             break;
         case CM_ANSWER_SUM_OK:
-            ret = read(data->masterToClient, &res, sizeof(int));
-            myassert(ret == sizeof(int), "erreur lecture : res");
-            printf("La somme des elements est %d.\n", res);
+            ret = read(data->masterToClient, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur lecture : elt");
+            printf("La somme des elements est %f.\n", elt);
             break;
         case CM_ANSWER_INSERT_OK:
             printf("L'element a bien été inséré.\n");

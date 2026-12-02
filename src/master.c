@@ -204,7 +204,7 @@ void orderMinimum(Data *data)
         ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack minimum");
         if (ackWorker == MW_ANSWER_MINIMUM){
-            int min;
+            float min;
             ret = read(data->allWorkersToMaster, &min, sizeof(float));
             myassert(ret == sizeof(float), "erreur reception minimum");
 
@@ -246,7 +246,7 @@ void orderMaximum(Data *data)
         ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));      //reception
         myassert(ret == sizeof(int), "erreur reception ack maximum");
         if (ackWorker == MW_ANSWER_MAXIMUM){
-            int max;
+            float max;
             ret = read(data->allWorkersToMaster, &max, sizeof(float));
             myassert(ret == sizeof(float), "erreur reception maximum");
 
