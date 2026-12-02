@@ -268,6 +268,117 @@ static void sumAction(Data *data)
 /************************************************************************
  * Insertion d'un nouvel élément
  ************************************************************************/
+
+ void creationWorkerGauche(Data *data, float elt){
+    int ret;
+    int pereToFils[2];
+    int filsToPere[2];
+    pid_t retFork;
+
+    ret = pipe(pereToFils);             //Creation des tubes anonymes pere - fils
+    myassert(ret == 0, "erreur pipe pereToFils");
+    ret = pipe(filsToPere);
+    myassert(ret == 0, "erreur pipe filstoPere");
+
+    retFork = fork();                   //On duplique le processus
+    myassert(retFork != -1, "erreur fork fils");
+
+    if (retFork == 0)                   // on est dans le fils
+    {
+        ret = close(pereToFils[1]);           // On ferme les extrémités des tubes inutiles (0 = lecture, 1 = ecriture)
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(filsToPere[0]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+                                        //On crée le fils (worker) en lui donnant les bonnes données
+        char value[1000];
+        char fatherToWorker[1000];
+        char workerToFather[1000];
+        char workersToMaster[1000];
+
+        char *argv[6];
+
+        sprintf(value, "%f", elt);
+        sprintf(fatherToWorker, "%d", pereToFils[0]);
+        sprintf(workerToFather, "%d", filsToPere[1]);
+        sprintf(workersToMaster, "%d", data->workersToMaster);
+
+        argv[0] = "worker";
+        argv[1] = value;
+        argv[2] = fatherToWorker;
+        argv[3] = workerToFather;
+        argv[4] = workersToMaster;
+        argv[5] = NULL;
+
+        execv(argv[0], argv);
+        myassert(false, "Erreur execv");
+    }
+    else                                // on est dans le père
+    {
+        ret = close(pereToFils[0]);           // On ferme les extrémités des tubes inutiles (0 = lecture, 1 = ecriture)
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(filsToPere[1]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+                                        //On met à jour data
+        data->workerToLeftSon= pereToFils[1];
+        data->leftSonToWorker = filsToPere[0];
+    }
+ }
+
+ void creationWorkerDroit(Data *data, float elt){
+    int ret;
+    int pereToFils[2];
+    int filsToPere[2];
+    pid_t retFork;
+
+    ret = pipe(pereToFils);             //Creation des tubes anonymes pere - fils
+    myassert(ret == 0, "erreur pipe pereToFils");
+    ret = pipe(filsToPere);
+    myassert(ret == 0, "erreur pipe filstoPere");
+
+    retFork = fork();                   //On duplique le processus
+    myassert(retFork != -1, "erreur fork fils");
+
+    if (retFork == 0)                   // on est dans le fils
+    {
+        ret = close(pereToFils[1]);           // On ferme les extrémités des tubes inutiles (0 = lecture, 1 = ecriture)
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(filsToPere[0]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+                                        //On crée le fils (worker) en lui donnant les bonnes données
+        char value[1000];
+        char fatherToWorker[1000];
+        char workerToFather[1000];
+        char workersToMaster[1000];
+
+        char *argv[6];
+
+        sprintf(value, "%f", elt);
+        sprintf(fatherToWorker, "%d", pereToFils[0]);
+        sprintf(workerToFather, "%d", filsToPere[1]);
+        sprintf(workersToMaster, "%d", data->workersToMaster);
+
+        argv[0] = "worker";
+        argv[1] = value;
+        argv[2] = fatherToWorker;
+        argv[3] = workerToFather;
+        argv[4] = workersToMaster;
+        argv[5] = NULL;
+
+        execv(argv[0], argv);
+        myassert(false, "Erreur execv");
+    }
+    else                                // on est dans le père
+    {
+        ret = close(pereToFils[0]);           // On ferme les extrémités des tubes inutiles (0 = lecture, 1 = ecriture)
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+        ret = close(filsToPere[1]);
+        myassert(ret == 0, "Erreur close fd tube anonyme.");
+                                        //On met à jour data
+        data->workerToRightSon= pereToFils[1];
+        data->rightSonToWorker = filsToPere[0];
+    }
+ }
+
 static void insertAction(Data *data)
 {
     TRACE3("    [worker (%d, %d) {%g}] : ordre insert\n", getpid(), getppid(), data->value /*TODO élément*/);
@@ -302,10 +413,31 @@ static void insertAction(Data *data)
     
     if (data->value == elt){
         data->card++;
+        ret = write(data->workersToMaster, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse insert");
     }
-
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse insert");
+    else if(elt < data->value){
+        if(data->workerToLeftSon == -1){
+            creationWorkerGauche(data, elt);
+        }
+        else{
+            ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+            myassert(ret == sizeof(int), "erreur envoi ordre insert");
+            ret = write(data->workerToLeftSon, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur envoi element a tester insert");
+        }
+    }
+    else {
+        if(data->workerToRightSon == -1){
+            creationWorkerDroit(data, elt);
+        }
+        else{
+            ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+            myassert(ret == sizeof(int), "erreur envoi ordre insert");
+            ret = write(data->workerToRightSon, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur envoi element a tester insert");
+        }
+    }
 }
 
 
