@@ -293,11 +293,34 @@ static void sumAction(Data *data)
     //END TODO
     int ret;
     int answer = MW_ANSWER_SUM;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
+    float leftSum = 0.;
+    float rightSum = 0.;
+    int ackSon;
+    float totalSum = data->value;
+
+    if (data->workerToLeftSon != -1){
+        ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre sum");
+        ret = read(data->leftSonToWorker, &ackSon, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture ackSon sum");
+        ret = read(data->leftSonToWorker, &leftSum, sizeof(float));
+        myassert(ret == sizeof(float), "erreur lecture leftSum sum");
+    }
+    if (data->workerToRightSon != -1){
+        ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre sum");
+        ret = read(data->rightSonToWorker, &ackSon, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture ackSon sum");
+        ret = read(data->rightSonToWorker, &rightSum, sizeof(float));
+        myassert(ret == sizeof(float), "erreur lecture rightSum sum");
+    }
+
+    totalSum += leftSum + rightSum;
+
+    ret = write(data->workerToFather, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse sum");
-    answer = data->value;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture valeur sum");
+    ret = write(data->workerToFather, &totalSum, sizeof(float));
+    myassert(ret == sizeof(float), "erreur ecriture valeur sum");
 }
 
 
