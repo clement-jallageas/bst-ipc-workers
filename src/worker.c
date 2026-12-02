@@ -577,7 +577,23 @@ static void printAction(Data *data)
     //END TODO
     int ret;
     int answer = MW_ANSWER_PRINT;
-    printf("print caca boudin elt = %f, card = %d\n", data->value, data->card);
+    int ackSon;
+
+    if (data->workerToLeftSon != -1){
+        ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre print");
+        ret = read(data->leftSonToWorker, &ackSon, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture ackSon print");
+    }
+
+    printf("{elt = %f, card = %d}\n", data->value, data->card);
+
+    if (data->workerToRightSon != -1){
+        ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture ordre print");
+        ret = read(data->rightSonToWorker, &ackSon, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture ackSon print");
+    }
 
     ret = write(data->workerToFather, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse print");
