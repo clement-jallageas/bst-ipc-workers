@@ -102,6 +102,17 @@ void stopAction(Data *data)
     // - envoyer au worker droit ordre de fin (cf. master_worker.h)
     // - attendre la fin des deux fils
     //END TODO
+    int ret;
+    if (data->workerToRightSon != -1){
+        ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecritur worker a fils gauche");
+        wait(NULL);
+    } if (data->workerToLeftSon != 1){
+        ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture worker a fils gauche");
+        wait(NULL);
+    }
+
 }
 
 
