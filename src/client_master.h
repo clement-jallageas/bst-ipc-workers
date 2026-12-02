@@ -39,8 +39,8 @@
 // . création/libération/initialisation de ressources (sémaphores, tubes, ...)
 // . communications
 //END TODO
-#define CLIENT_TO_MASTER    "pipes/pipe_client_to_master"
-#define MASTER_TO_CLIENT    "pipes/pipe_master_to_client"
+#define CLIENT_TO_MASTER    "pipe_client_to_master"
+#define MASTER_TO_CLIENT    "pipe_master_to_client"
 
 // Syncronisation master/client (pour semaphore)
 #define SEM_KEY_PATH        "client_master.h"
