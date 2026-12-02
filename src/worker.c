@@ -291,10 +291,31 @@ static void insertAction(Data *data)
     
     if (data->value == elt){
         data->card++;
+        ret = write(data->workersToMaster, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse insert");
     }
-
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse insert");
+    else if(elt < data->value){
+        if(data->workerToLeftSon == -1){
+            creationWorker(data, elt);
+        }
+        else{
+            ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+            myassert(ret == sizeof(int), "erreur envoi ordre insert");
+            ret = write(data->workerToLeftSon, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur envoi element a tester insert");
+        }
+    }
+    else {
+        if(data->workerToRightSon == -1){
+            creationWorker(data, elt);
+        }
+        else{
+            ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+            myassert(ret == sizeof(int), "erreur envoi ordre insert");
+            ret = write(data->workerToRightSon, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur envoi element a tester insert");
+        }
+    }
 }
 
 
