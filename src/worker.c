@@ -232,20 +232,44 @@ static void existAction(Data *data)
     //       . note : c'est un des descendants qui enverra le résultat au master
     //END TODO
     int ret;
+    int answer;
     float elt;
-    int answer = MW_ANSWER_EXIST_NO;
     
     ret = read(data->fatherToWorker, &elt, sizeof(float));
     myassert(ret == sizeof(float), "erreur reception elt exist");
 
-    if (elt == data->value)
+    if (elt == data->value){
         answer = MW_ANSWER_EXIST_YES;
-    ret = write(data->workersToMaster, &answer, sizeof(int));
-    myassert(ret == sizeof(int), "erreur ecriture reponse exist");
-    if (answer == MW_ANSWER_EXIST_YES){
-        answer = data->card;
         ret = write(data->workersToMaster, &answer, sizeof(int));
         myassert(ret == sizeof(int), "erreur ecriture reponse exist");
+        ret = write(data->workersToMaster, &(data->card), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture reponse exist");
+    }
+    else if (elt < data->value){
+        if (data->workerToLeftSon == -1){
+            answer = MW_ANSWER_EXIST_NO;
+            ret = write(data->workersToMaster, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture reponse exist");
+        }
+        else{
+            ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture ordre exist");
+            ret = write(data->workerToLeftSon, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture element exist");
+        }
+    }
+    else{
+        if (data->workerToRightSon == -1){
+            answer = MW_ANSWER_EXIST_NO;
+            ret = write(data->workersToMaster, &answer, sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture reponse exist");
+        }
+        else{
+            ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+            myassert(ret == sizeof(int), "erreur ecriture ordre exist");
+            ret = write(data->workerToRightSon, &elt, sizeof(float));
+            myassert(ret == sizeof(float), "erreur ecriture element exist");
+        }
     }
 }
 
