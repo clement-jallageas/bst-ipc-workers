@@ -103,14 +103,18 @@ void stopAction(Data *data)
     // - attendre la fin des deux fils
     //END TODO
     int ret;
+    //on envoie l'ordre au fils droit si il existe
     if (data->workerToRightSon != -1){
         ret = write(data->workerToRightSon, &(data->order), sizeof(int));
-        myassert(ret == sizeof(int), "erreur ecritur worker a fils gauche");
-        wait(NULL);
-    } if (data->workerToLeftSon != 1){
+        myassert(ret == sizeof(int), "erreur ecritur worker a fils droit");
+        wait(NULL); //on attend sa fermeture
+        
+    }
+    //on envoie l'ordre au fils gauche si il existe 
+    if (data->workerToLeftSon != -1){
         ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
         myassert(ret == sizeof(int), "erreur ecriture worker a fils gauche");
-        wait(NULL);
+        wait(NULL); //on attend sa fermeture
     }
 
 }
@@ -133,15 +137,68 @@ static void howManyAction(Data *data)
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
     // - envoyer les résultats (les cumuls des deux quantités + la valeur locale) au père
     //END TODO
-    int ret;
-    int answer = MW_ANSWER_HOW_MANY;
+    int ret, answer;
+    int rightElts = 0;
+    int rightDistElts = 0;
+    int leftElts = 0;
+    int leftDistElts = 0;
+    int totalElts = 0;
+    int toalDistElts = 0;
+
+    if (data->workerToLeftSon != -1){
+        //envoir l'ordre au fils gauche
+        ret = write(data->workerToLeftSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture worker a fils gauche");
+
+        //on lit la réponse ack du fils gauche
+        ret = read(data->leftSonToWorker, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture fils gauche a worker");
+
+        //on vérifie si la réponse est bonne
+        myassert(answer == MW_ANSWER_HOW_MANY, "erreur lecture answer fils gauche");
+
+        //on lit le cumul de elts du fils gauche
+        ret = read(data->leftSonToWorker, &leftElts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture fils gauche a worker");
+
+        //on lit le cumul de distElts du fils gauche
+        ret = read(data->leftSonToWorker, &leftDistElts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture fils gauche a worker");
+    } if (data->workerToRightSon != -1){
+        //envoir l'ordre au fils droit
+        ret = write(data->workerToRightSon, &(data->order), sizeof(int));
+        myassert(ret == sizeof(int), "erreur ecriture worker a fils droit");
+
+        //on lit la réponse ack du fils droit
+        ret = read(data->rightSonToWorker, &answer, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture fils droit a worker");
+
+        //on vérifie si la réponse est bonne
+        myassert(answer == MW_ANSWER_HOW_MANY, "erreur lecture answer fils droit");
+
+        //on lit le cumul de elts du fils droit
+        ret = read(data->rightSonToWorker, &rightElts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture fils droit a worker");
+
+        //on lit le cumul de distElts du fils droit
+        ret = read(data->rightSonToWorker, &rightDistElts, sizeof(int));
+        myassert(ret == sizeof(int), "erreur lecture fils droit a worker");
+
+
+    } 
+    //envoie du ack au pere
+    answer = MW_ANSWER_HOW_MANY;
     ret = write(data->workerToFather, &answer, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture reponse how many");
-    answer = 1;
-    ret = write(data->workerToFather, &answer, sizeof(int));
+
+    //on envoie le cumul des elts reçus
+    totalElts += leftElts + rightElts + data->card;
+    ret = write(data->workerToFather, &totalElts, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture valeur how many");
+    
     //dist elts
-    ret = write(data->workerToFather, &answer, sizeof(int));
+    toalDistElts += leftDistElts + rightDistElts + 1;
+    ret = write(data->workerToFather, &toalDistElts, sizeof(int));
     myassert(ret == sizeof(int), "erreur ecriture valeur how many");
 }
 
