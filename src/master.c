@@ -361,9 +361,9 @@ void orderSum(Data *data)
         ret = write(data->masterToWorker, &orderWorker, sizeof(int));
         myassert(ret == sizeof(int), "erreur ecriture ordre sum");
 
-        ret = read(data->allWorkersToMaster, &ackWorker, sizeof(int));
+        ret = read(data->workerToMaster, &ackWorker, sizeof(int));
         myassert(ret == sizeof(int), "erreur lecture ackWorker sum");
-        ret = read(data->allWorkersToMaster, &sum, sizeof(float));
+        ret = read(data->workerToMaster, &sum, sizeof(float));
         myassert(ret == sizeof(float), "erreur lecture resultat sum");
 
         if (ackWorker == MW_ANSWER_SUM){
