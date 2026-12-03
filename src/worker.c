@@ -440,6 +440,7 @@ static void sumAction(Data *data)
     }
  }
 
+ //Crée le fils droit.
  void creationWorkerDroit(Data *data, float elt){
     int ret;
     int pereToFils[2];
@@ -495,6 +496,7 @@ static void sumAction(Data *data)
     }
  }
 
+ //Crée le fils gauche.
 static void insertAction(Data *data)
 {
     TRACE3("    [worker (%d, %d) {%g}] : ordre insert\n", getpid(), getppid(), data->value /*TODO élément*/);
