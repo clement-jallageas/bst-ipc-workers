@@ -717,21 +717,21 @@ void loop(Data *data)
  ************************************************************************/
 void creation_main(Data *data){
     int ret;
-    ret = mkfifo(CLIENT_TO_MASTER, 0644); // 644 = rw-r--r--
+    ret = mkfifo(CLIENT_TO_MASTER, 0641); // 641 = rw-r--r--
     myassert(ret == 0, "Erreur creation tube nomme");
-    ret = mkfifo(MASTER_TO_CLIENT, 0644);
+    ret = mkfifo(MASTER_TO_CLIENT, 0641);
     myassert(ret == 0, "Erreur creation tube nomme");
 
     key_t key_sema, key_mutex;
     key_sema = ftok(SEM_KEY_PATH, SEM_KEY_ID);
     myassert(key_sema != -1, "Erreur creation clé sema");
-    data->semSyncroClient_id = semget(key_sema, 1, IPC_CREAT | IPC_EXCL | 0664);
+    data->semSyncroClient_id = semget(key_sema, 1, IPC_CREAT | IPC_EXCL | 0661);
     myassert(data->semSyncroClient_id != -1, "Erreur semget");
     ret = semctl(data->semSyncroClient_id, 0, SETVAL, 0);
 
     key_mutex = ftok(SEM_MUTEX_KEY_PATH, SEM_KEY_ID);
     myassert(key_mutex != -1, "Erreur creation clé mutex");
-    data->mutexClientSC_id = semget(key_mutex, 1, IPC_CREAT | IPC_EXCL | 0664);
+    data->mutexClientSC_id = semget(key_mutex, 1, IPC_CREAT | IPC_EXCL | 0661);
     myassert(data->mutexClientSC_id != -1, "Erreur semget");
     ret = semctl(data->mutexClientSC_id, 0, SETVAL, 1);
 }
