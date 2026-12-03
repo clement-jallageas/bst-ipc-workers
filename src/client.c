@@ -432,7 +432,7 @@ void receiveAnswer(const Data *data)
             printf("Les elements ont bien été inseres.\n");
             break;
         case CM_ANSWER_PRINT_OK:
-            printf("Affichage efectue.\n");
+            printf("Affichage effectue.\n");
             break;
         default:
             myassert(false, "erreur switch case");
