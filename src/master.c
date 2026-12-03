@@ -446,6 +446,7 @@ void creation_fils(Data *data){
     }
 }
 
+ //Envoi de l'ordre d'insertion au 1er worker.
 void envoiInsertWorker(Data *data){
     int ordreWorker = MW_ORDER_INSERT;
     int ret;
@@ -455,6 +456,7 @@ void envoiInsertWorker(Data *data){
     myassert(ret == sizeof(float), "erreur ecriture element à inserer");
 }
 
+//Reception de la réponse du worker inséré (creation ou incrementation du cardinal) et envoi de la réponse au client.
 void insertReceiveAndSendAnswer(Data *data){
     int ret, answer, answerWorker;
     ret = read(data->allWorkersToMaster, &answerWorker, sizeof(int));
@@ -471,6 +473,7 @@ void insertReceiveAndSendAnswer(Data *data){
 
 //TODO voir si une fonction annexe commune à orderInsert et orderInsertMany est justifiée
 
+//Fonction ordre Insert
 void orderInsert(Data *data)
 {
     TRACE0("[master] ordre insertion\n");
