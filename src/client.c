@@ -319,6 +319,7 @@ void launchThreads(const Data *data)
  * Partie communication avec le master
  ************************************************************************/
 
+ //Creation et envoi du tableau de float
 static void sendTab(const Data* data){
     int ret;
     float *tab = ut_generateTab(data->nb, data->min, data->max, 2);
