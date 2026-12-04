@@ -61,3 +61,7 @@ Le master et les workers ont été réalisés par Clément Jallageas.
 Le client et la partie multi-thread locale ont été réalisés par Tao Guichard.  
 Le débogage et les tests ont été réalisés ensemble. De même, Tao a aussi contribué à l'implémentation complète de chaque ordre dans worker.c.  
 Chaque partie du sujet a été réalisée ensemble, avec une première réflexion commune, et une assistance du binôme si besoin, même si la répartition et l'organisation claire sépare le travail de Clément de celui de Tao.  
+
+**Arborescence :**  
+Le répertoire courant contient tous les fichiers du projet. Il correspond au dossier src mentionné dans le sujet.  
+Le répertoire Sujet contient le pdf du sujet, ainsi que les fichiers fournis par les enseignants qui encadrent ce projet. On peut donc y trouver le code squelette fourni, avant toute modification par les étudiants.  
